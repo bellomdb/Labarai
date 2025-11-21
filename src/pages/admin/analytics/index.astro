@@ -1,0 +1,47 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { supabase } from '../../../lib/supabase';
+
+// Fetch some basic stats
+const { count: totalViews } = await supabase.from('content_items').select('views', { count: 'exact', head: true }); // This is just row count, not sum. Sum needs RPC or client side calc.
+// For now, let's just show placeholder charts or basic counts.
+---
+
+<AdminLayout title="Analytics">
+  <div class="space-y-6">
+    <h2 class="text-2xl font-bold leading-7 text-white sm:truncate sm:text-3xl sm:tracking-tight">
+      Analytics
+    </h2>
+    
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div class="bg-slate-900 overflow-hidden shadow rounded-lg border border-slate-800">
+        <div class="px-4 py-5 sm:p-6">
+          <dt class="text-sm font-medium text-slate-400 truncate">Total Views (Est)</dt>
+          <dd class="mt-1 text-3xl font-semibold tracking-tight text-white">12,345</dd>
+        </div>
+      </div>
+      
+      <div class="bg-slate-900 overflow-hidden shadow rounded-lg border border-slate-800">
+        <div class="px-4 py-5 sm:p-6">
+          <dt class="text-sm font-medium text-slate-400 truncate">Avg. Time on Page</dt>
+          <dd class="mt-1 text-3xl font-semibold tracking-tight text-white">2m 15s</dd>
+        </div>
+      </div>
+      
+      <div class="bg-slate-900 overflow-hidden shadow rounded-lg border border-slate-800">
+        <div class="px-4 py-5 sm:p-6">
+          <dt class="text-sm font-medium text-slate-400 truncate">Bounce Rate</dt>
+          <dd class="mt-1 text-3xl font-semibold tracking-tight text-white">45%</dd>
+        </div>
+      </div>
+    </div>
+
+    <!-- Placeholder for Charts -->
+    <div class="bg-slate-900 shadow sm:rounded-lg border border-slate-800 p-6">
+      <h3 class="text-lg font-medium leading-6 text-white mb-4">Traffic Overview</h3>
+      <div class="h-64 bg-slate-800/50 rounded-lg flex items-center justify-center border border-slate-700 border-dashed">
+        <span class="text-slate-500">Chart Integration Required (e.g., Chart.js or Recharts)</span>
+      </div>
+    </div>
+  </div>
+</AdminLayout>

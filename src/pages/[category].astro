@@ -1,0 +1,119 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import CompactArticleCard from '../components/CompactArticleCard.astro';
+import { supabase } from '../lib/supabase';
+import type { Article } from '../types';
+
+// Get the category slug from the URL (e.g., /labarai -> labarai)
+const { pathname } = Astro.url;
+const categorySlug = pathname.split('/').filter(Boolean)[0];
+
+const page = parseInt(Astro.url.searchParams.get('page') || '1');
+const limit = 12;
+const start = (page - 1) * limit;
+const end = start + limit - 1;
+
+// Map slugs to display names (Fallback if DB fetch fails or for title)
+const categoryNames: Record<string, string> = {
+    'labarai': 'Labarai (News)',
+    'mutane': 'Mutane (People)',
+    'wurare': 'Wurare (Places)',
+    'kamus': 'Kamus (Encyclopedia)',
+    'sanarwa': 'Sanarwa (Announcements)',
+    'yadda-ake': 'Yadda Ake (How-To)',
+    'raayoyi': "Ra'ayoyi (Analysis)",
+    'tarihi': 'Tarihi (History)',
+    'alada': "Al'ada (Culture)",
+    'fasaha': 'Fasaha (Technology)',
+    'ilimi': 'Ilimi (Education)',
+    'kasuwanci': 'Kasuwanci (Business)'
+};
+
+const title = categoryNames[categorySlug] || categorySlug.charAt(0).toUpperCase() + categorySlug.slice(1);
+
+let articles = [];
+let totalCount = 0;
+
+try {
+    // 1. Fetch total count
+    const { count } = await supabase
+        .from('content_items')
+        .select('*, categories!inner(name, slug)', { count: 'exact', head: true })
+        .eq('status', 'published')
+        .eq('categories.slug', categorySlug);
+        
+    totalCount = count || 0;
+
+    // 2. Fetch articles
+    const { data } = await supabase
+        .from('content_items')
+        .select('*, categories!inner(name, slug)')
+        .eq('status', 'published')
+        .eq('categories.slug', categorySlug)
+        .order('created_at', { ascending: false })
+        .range(start, end);
+        
+    articles = data || [];
+} catch (error) {
+    console.error(`Error fetching articles for ${categorySlug}:`, error);
+}
+
+const totalPages = Math.ceil(totalCount / limit);
+const hasNext = page < totalPages;
+const hasPrev = page > 1;
+---
+
+<MainLayout title={`${title} - Masanawa`}>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="flex items-center justify-between mb-8 border-b border-gray-200 dark:border-slate-800 pb-4">
+            <h1 class="text-3xl font-serif font-bold text-gray-900 dark:text-white">{title}</h1>
+        </div>
+
+        {articles && articles.length > 0 ? (
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {articles.map((article: Article) => (
+                    <CompactArticleCard
+                        title={article.title}
+                        excerpt={article.summary}
+                        slug={article.slug}
+                        category={article.categories?.name || "General"}
+                        publishedAt={article.published_at || article.created_at}
+                        imageUrl={article.image_url}
+                    />
+                ))}
+            </div>
+
+            <!-- Pagination -->
+            {(hasPrev || hasNext) && (
+                <div class="flex justify-center mt-12 space-x-4">
+                    {hasPrev ? (
+                        <a href={`/${categorySlug}?page=${page - 1}`} class="px-4 py-2 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-lg text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700 transition">
+                            &larr; Previous
+                        </a>
+                    ) : (
+                        <span class="px-4 py-2 border border-transparent text-gray-400 dark:text-slate-600 cursor-not-allowed">&larr; Previous</span>
+                    )}
+                    
+                    <span class="px-4 py-2 text-gray-600 dark:text-slate-400">
+                        Page {page} of {totalPages || 1}
+                    </span>
+
+                    {hasNext ? (
+                        <a href={`/${categorySlug}?page=${page + 1}`} class="px-4 py-2 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-lg text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700 transition">
+                            Next &rarr;
+                        </a>
+                    ) : (
+                        <span class="px-4 py-2 border border-transparent text-gray-400 dark:text-slate-600 cursor-not-allowed">Next &rarr;</span>
+                    )}
+                </div>
+            )}
+
+
+        ) : (
+            <div class="text-center py-20">
+                <p class="text-xl text-gray-500 dark:text-slate-400">No content found in this category yet.</p>
+                <a href="/" class="text-brand-news hover:underline mt-4 inline-block">Back to Home</a>
+            </div>
+        )}
+    </div>
+</MainLayout>

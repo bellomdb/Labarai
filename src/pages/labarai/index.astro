@@ -1,0 +1,102 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import CompactArticleCard from '../../components/CompactArticleCard.astro';
+import { supabase } from '../../lib/supabase';
+import type { Article } from '../../types';
+
+const page = parseInt(Astro.url.searchParams.get('page') || '1');
+const limit = 12;
+const start = (page - 1) * limit;
+const end = start + limit - 1;
+
+let articles = [];
+let totalCount = 0;
+
+try {
+  // Fetch total count for pagination
+  const { count } = await supabase
+    .from('content_items')
+    .select('*, categories!inner(name)', { count: 'exact', head: true })
+    .eq('status', 'published')
+    .eq('categories.name', 'Labarai');
+    
+  totalCount = count || 0;
+
+  // Fetch data
+  const { data } = await supabase
+    .from('content_items')
+    .select('*, categories!inner(name)')
+    .eq('status', 'published')
+    .eq('categories.name', 'Labarai')
+    .order('created_at', { ascending: false })
+    .range(start, end);
+    
+  articles = data || [];
+} catch (error) {
+  console.error('Error fetching articles:', error);
+}
+
+// Fallback if no data (only on first page)
+if (articles.length === 0 && page === 1) {
+    articles = [
+        {
+            title: "Maraba da Masanawa: The Future of Hausa Content",
+            slug: "welcome",
+            summary: "Masanawa is revolutionizing how Hausa history, culture, and news are preserved and shared with the world.",
+            categories: { name: "Labarai" },
+            published_at: new Date().toISOString(),
+            image_url: null,
+            author: "Masanawa Team"
+        }
+    ];
+}
+
+const totalPages = Math.ceil(totalCount / limit);
+const hasNext = page < totalPages;
+const hasPrev = page > 1;
+---
+
+<MainLayout title="Labarai - Masanawa">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <h1 class="text-3xl font-serif font-bold text-gray-900 dark:text-white mb-8">Labarai (News)</h1>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {articles.map((article: Article) => (
+        <CompactArticleCard
+          title={article.title}
+          excerpt={article.summary}
+          slug={article.slug}
+          category={article.categories?.name || "General"}
+          publishedAt={article.published_at || article.created_at}
+          imageUrl={article.image_url}
+          basePath="labarai"
+        />
+      ))}
+    </div>
+
+    <!-- Pagination -->
+    {(hasPrev || hasNext) && (
+        <div class="flex justify-center mt-12 space-x-4">
+            {hasPrev ? (
+                <a href={`/labarai?page=${page - 1}`} class="px-4 py-2 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-lg text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700 transition">
+                    &larr; Previous
+                </a>
+            ) : (
+                <span class="px-4 py-2 border border-transparent text-gray-400 dark:text-slate-600 cursor-not-allowed">&larr; Previous</span>
+            )}
+            
+            <span class="px-4 py-2 text-gray-600 dark:text-slate-400">
+                Page {page} of {totalPages || 1}
+            </span>
+
+            {hasNext ? (
+                <a href={`/labarai?page=${page + 1}`} class="px-4 py-2 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-lg text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700 transition">
+                    Next &rarr;
+                </a>
+            ) : (
+                <span class="px-4 py-2 border border-transparent text-gray-400 dark:text-slate-600 cursor-not-allowed">Next &rarr;</span>
+            )}
+        </div>
+    )}
+  </div>
+</MainLayout>

@@ -1,0 +1,99 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+
+export async function getStaticPaths() {
+  return [
+    { 
+        params: { slug: 'kano-walls' },
+        props: {
+            name: "Ancient Kano City Walls",
+            location: "Kano State, Nigeria",
+            established: "1095-1134 AD",
+            significance: "UNESCO World Heritage Tentative List",
+            description: `
+                <p class="lead">The Ancient Kano City Walls (Badala) were built to protect the inhabitants of the ancient city of Kano. They are a testament to the architectural prowess and military strategy of the Hausa Kingdom.</p>
+                <h3>Construction</h3>
+                <p>The construction of the walls began during the reign of Sarki Gijimasu (1095-1134) and was completed in the middle of the 14th century during the reign of Zamnagawa.</p>
+                <h3>Structure</h3>
+                <p>The walls originally covered an area of 24 kilometers and had 15 gates (Kofofi), each with a specific name and historical significance.</p>
+            `,
+            facts: [
+                { label: "Length", value: "24 km (Original)" },
+                { label: "Height", value: "30-50 ft" },
+                { label: "Gates", value: "15 Historic Gates" }
+            ]
+        }
+    },
+    { 
+        params: { slug: 'gobirau-minaret' },
+        props: {
+            name: "Gobirau Minaret",
+            location: "Katsina State",
+            established: "c. 1348",
+            significance: "Symbol of Islamic Scholarship",
+            description: "The 15-meter minaret is all that remains of the mosque constructed during the reign of Sarkin Katsina Muhammadu Korau...",
+            facts: []
+        }
+    },
+    { params: { slug: 'matsirga-waterfalls' }, props: { name: "Matsirga Waterfalls", location: "Kaduna State", established: "Natural Formation", significance: "Tourism", description: "A breathtaking waterfall...", facts: [] } },
+    { params: { slug: 'zuma-rock' }, props: { name: "Zuma Rock", location: "Niger State", established: "Natural Formation", significance: "National Symbol", description: "The monolith with a human face...", facts: [] } }
+  ];
+}
+
+const { name, location, established, significance, description, facts } = Astro.props;
+---
+
+<MainLayout title={`${name} - Masanawa Encyclopedia`}>
+    <!-- Hero Section -->
+    <div class="relative h-[50vh] min-h-[400px] rounded-3xl overflow-hidden mb-12 group">
+        <div class="absolute inset-0 bg-gray-800">
+            <!-- Placeholder Image -->
+            <div class="w-full h-full flex items-center justify-center text-gray-600 text-9xl opacity-20">🏙️</div>
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+        
+        <div class="absolute bottom-0 left-0 p-8 md:p-12 w-full">
+            <div class="max-w-4xl">
+                <div class="flex items-center space-x-2 text-white/80 mb-4 text-sm font-bold uppercase tracking-widest">
+                    <span>{location}</span>
+                    <span>•</span>
+                    <span>{established}</span>
+                </div>
+                <h1 class="text-4xl md:text-6xl font-serif font-bold text-white mb-4 leading-tight">{name}</h1>
+                <p class="text-xl text-gray-200 max-w-2xl">{significance}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <!-- Main Content -->
+        <div class="lg:col-span-8">
+            <div class="prose prose-lg max-w-none text-gray-700 prose-headings:font-serif prose-headings:text-gray-900 first-letter:text-5xl first-letter:font-serif first-letter:font-bold first-letter:text-primary first-letter:float-left first-letter:mr-3" set:html={description} />
+        </div>
+
+        <!-- Sidebar Info -->
+        <div class="lg:col-span-4">
+            <div class="bg-gray-50 rounded-2xl p-8 border border-gray-100">
+                <h3 class="text-lg font-bold text-gray-900 mb-6 uppercase tracking-wide border-b border-gray-200 pb-2">Key Facts</h3>
+                
+                <div class="space-y-6">
+                    {facts.length > 0 ? facts.map((fact) => (
+                        <div>
+                            <span class="block text-xs font-bold text-gray-400 uppercase mb-1">{fact.label}</span>
+                            <span class="block text-lg font-medium text-gray-900">{fact.value}</span>
+                        </div>
+                    )) : (
+                        <p class="text-gray-500 italic">No detailed facts available yet.</p>
+                    )}
+                </div>
+
+                <div class="mt-8 pt-8 border-t border-gray-200">
+                    <button class="w-full bg-primary text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition flex items-center justify-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        View on Map
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</MainLayout>

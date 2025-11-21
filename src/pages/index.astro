@@ -1,0 +1,277 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import CompactArticleCard from '../components/CompactArticleCard.astro';
+import SideArticleCard from '../components/SideArticleCard.astro';
+import ProfileCard from '../components/ProfileCard.astro';
+import Button from '../components/Button.astro';
+import { people as mockPeople, places as mockPlaces } from '../lib/mockData';
+
+// Fetch articles from Supabase
+import { supabase } from '../lib/supabase';
+// ... (rest of the script)
+
+let articles = [];
+let featuredArticle = null;
+let topStories = [];
+let latestArticles = [];
+let people = [];
+let places = [];
+
+try {
+  // Fetch Featured (latest published news)
+  const { data: featured } = await supabase
+    .from('content_items')
+    .select('*, categories(name)')
+    .eq('status', 'published')
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .single();
+    
+  featuredArticle = featured;
+
+  // Fetch Top Stories (next 6 for side columns - 3 left, 3 right)
+  const { data: top } = await supabase
+    .from('content_items')
+    .select('*, categories(name)')
+    .eq('status', 'published')
+    .order('created_at', { ascending: false })
+    .range(1, 6);
+    
+  topStories = top || [];
+
+  // Fetch Latest (next 6)
+  const { data: latest } = await supabase
+    .from('content_items')
+    .select('*, categories(name)')
+    .eq('status', 'published')
+    .order('created_at', { ascending: false })
+    .range(7, 12);
+    
+  latestArticles = latest || [];
+
+  // Fetch People
+  const { data: peopleData } = await supabase
+    .from('content_items')
+    .select('*')
+    .textSearch('category', 'mutane')
+    .limit(6);
+
+  if (peopleData && peopleData.length > 0) {
+      people = peopleData.map(p => ({
+          name: p.title,
+          role: p.metadata?.role || 'Notable Figure',
+          slug: p.slug,
+          imageUrl: p.image_url
+      }));
+  } else {
+      people = mockPeople.slice(0, 6);
+  }
+
+  // Fetch Places
+  const { data: placesData } = await supabase
+    .from('content_items')
+    .select('*')
+    .textSearch('category', 'wurare')
+    .limit(3);
+
+  if (placesData && placesData.length > 0) {
+      places = placesData.map(p => ({
+          title: p.title,
+          excerpt: p.content.replace(/<[^>]*>?/gm, '').substring(0, 100) + '...',
+          slug: p.slug,
+          category: 'Place',
+          publishedAt: p.published_at,
+          imageUrl: p.image_url
+      }));
+  } else {
+      places = mockPlaces.slice(0, 3);
+  }
+
+} catch (error) {
+  console.error('Error fetching articles:', error);
+}
+
+// Fallback if no data exists yet (for demo)
+if (!featuredArticle) {
+    featuredArticle = {
+        title: "Maraba da Masanawa: The Future of Hausa Content",
+        slug: "welcome",
+        summary: "Masanawa is revolutionizing how Hausa history, culture, and news are preserved and shared with the world.",
+        categories: { name: "Technology" },
+        published_at: new Date().toISOString(),
+        image_url: null,
+        author: "Masanawa Team"
+    };
+}
+---
+
+<MainLayout title="Masanawa - Cibiyar Bayanai da Labarai a Hausa">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <!-- Hero Section -->
+  <section class="mb-16 border-b border-gray-200 dark:border-slate-800 pb-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Top Stories (3 cols) -->
+        <div class="lg:col-span-3 flex flex-col h-[500px] order-2 lg:order-1">
+            <div class="flex items-center justify-between border-b-2 border-gray-900 dark:border-white pb-2 mb-4">
+                <h2 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-widest">Trending</h2>
+            </div>
+            <div class="flex-grow flex flex-col gap-4 overflow-y-auto pr-2 custom-scrollbar">
+                {topStories.slice(0, 3).map((article: any) => (
+                    <SideArticleCard
+                        title={article.title}
+                        slug={article.slug}
+                        category={article.categories?.name || "General"}
+                        publishedAt={article.published_at}
+                        imageUrl={article.image_url}
+                    />
+                ))}
+            </div>
+        </div>
+
+        <!-- Main Lead Story (6 cols) -->
+        <div class="lg:col-span-6 order-1 lg:order-2">
+            <article class="relative h-[500px] rounded-xl overflow-hidden group shadow-lg">
+                <a href={`/labarai/${featuredArticle.slug}`} class="block w-full h-full">
+                    {featuredArticle.image_url ? (
+                        <img src={featuredArticle.image_url} class="w-full h-full object-cover" />
+                    ) : (
+                        <div class="w-full h-full bg-gray-200 dark:bg-slate-800 flex items-center justify-center text-gray-400 dark:text-slate-600"><span class="text-6xl">📷</span></div>
+                    )}
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 p-8 w-full">
+                        <span class="bg-brand-news text-white px-3 py-1 rounded-sm text-xs font-bold uppercase mb-3 inline-block tracking-wider">
+                            {featuredArticle.categories?.name || "Featured"}
+                        </span>
+                        <h1 class="text-2xl md:text-3xl lg:text-4xl font-serif font-bold text-white leading-tight mb-4 group-hover:text-brand-news transition">
+                            {featuredArticle.title}
+                        </h1>
+                        <p class="text-gray-300 text-sm md:text-base line-clamp-2 max-w-xl font-light">
+                            {featuredArticle.summary}
+                        </p>
+                    </div>
+                </a>
+            </article>
+        </div>
+
+        <!-- Right Top Stories (3 cols) -->
+        <div class="lg:col-span-3 flex flex-col h-[500px] order-3 lg:order-3">
+            <div class="flex items-center justify-between border-b-2 border-gray-900 dark:border-white pb-2 mb-4">
+                <h2 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-widest">Top Headlines</h2>
+            </div>
+            <div class="flex-grow flex flex-col gap-4 overflow-y-auto pr-2 custom-scrollbar">
+                {topStories.slice(3, 6).map((article: any) => (
+                    <SideArticleCard
+                        title={article.title}
+                        slug={article.slug}
+                        category={article.categories?.name || "General"}
+                        publishedAt={article.published_at}
+                        imageUrl={article.image_url}
+                    />
+                ))}
+            </div>
+        </div>
+    </div>
+  </section>
+
+  <!-- Latest News Grid -->
+  <section class="mb-20">
+    <div class="flex items-center justify-between mb-8 border-b border-gray-200 dark:border-slate-800 pb-2">
+      <h2 class="text-2xl font-serif font-bold text-gray-900 dark:text-white">Latest News</h2>
+      <a href="/labarai" class="text-xs font-bold text-brand-news uppercase hover:underline tracking-wider">View All &rarr;</a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {latestArticles.map((article: any) => (
+        <CompactArticleCard
+          title={article.title}
+          excerpt={article.summary}
+          slug={article.slug}
+          category={article.categories?.name || "General"}
+          publishedAt={article.published_at}
+          imageUrl={article.image_url}
+        />
+      ))}
+    </div>
+  </section>
+
+  <!-- People Section (Vertical Profiles) -->
+  <section class="mb-20">
+    <div class="flex items-center justify-between mb-8 border-b border-gray-200 dark:border-slate-800 pb-2">
+        <h2 class="text-2xl font-serif font-bold text-gray-900 dark:text-white">Mutane (People)</h2>
+        <a href="/mutane" class="text-xs font-bold text-brand-news uppercase hover:underline tracking-wider">View All &rarr;</a>
+    </div>
+    
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8">
+        {people.slice(0, 6).map((person) => (
+            <ProfileCard 
+                name={person.name} 
+                role={person.role} 
+                slug={person.slug} 
+                imageUrl={`https://ui-avatars.com/api/?name=${person.name}&background=random`}
+            />
+        ))}
+    </div>
+  </section>
+
+  <!-- Places Section -->
+  <section class="mb-20">
+    <div class="flex items-center justify-between mb-8 border-b border-gray-200 dark:border-slate-800 pb-2">
+        <h2 class="text-2xl font-serif font-bold text-gray-900 dark:text-white">Wurare (Places)</h2>
+        <a href="/wurare" class="text-xs font-bold text-brand-news uppercase hover:underline tracking-wider">View All &rarr;</a>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+         {places.slice(0, 3).map((place) => (
+            <CompactArticleCard
+                title={place.title || place.name}
+                excerpt={place.excerpt || place.description.replace(/<[^>]*>?/gm, '').substring(0, 100) + '...'}
+                slug={place.slug}
+                category={place.category || "Landmark"}
+                publishedAt={place.publishedAt || new Date().toISOString()}
+                imageUrl={place.imageUrl}
+                basePath="wurare"
+            />
+         ))}
+    </div>
+  </section>
+    
+  <!-- Kamus Section (Encyclopedia) -->
+  <section class="mb-20">
+    <div class="flex items-center justify-between mb-8 border-b border-gray-200 dark:border-slate-800 pb-2">
+        <h2 class="text-2xl font-serif font-bold text-gray-900 dark:text-white">Kamus (Encyclopedia)</h2>
+        <a href="/kamus" class="text-xs font-bold text-brand-news uppercase hover:underline tracking-wider">View All &rarr;</a>
+    </div>
+    
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+         <div class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 flex items-start space-x-4 hover:shadow-md transition">
+            <div class="flex-shrink-0 w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center text-blue-600 dark:text-blue-400 text-2xl">
+                📚
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Hausa History</h3>
+                <p class="text-gray-600 dark:text-slate-400 text-sm mb-3">Explore the rich history of the Hausa Kingdoms, the Sokoto Caliphate, and the colonial era.</p>
+                <a href="/kamus" class="text-sm font-medium text-brand-news hover:underline">Explore History &rarr;</a>
+            </div>
+         </div>
+         <div class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 flex items-start space-x-4 hover:shadow-md transition">
+            <div class="flex-shrink-0 w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center text-green-600 dark:text-green-400 text-2xl">
+                🗣️
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Language & Proverbs</h3>
+                <p class="text-gray-600 dark:text-slate-400 text-sm mb-3">Discover the depth of the Hausa language, including Karin Magana (proverbs) and poetry.</p>
+                <a href="/kamus" class="text-sm font-medium text-brand-news hover:underline">Learn Language &rarr;</a>
+            </div>
+         </div>
+    </div>
+  </section>
+
+    <!-- Load More -->
+    <div class="mt-12 text-center">
+      <Button href="/labarai" variant="secondary" size="lg" class="rounded-full px-8 py-4 text-lg shadow-sm hover:shadow-md">
+        Duba Sauran Labarai
+      </Button>
+    </div>
+  </div>
+</MainLayout>

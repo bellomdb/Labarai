@@ -1,0 +1,233 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import { places } from '../../lib/mockData';
+import { supabase } from '../../lib/supabase';
+import type { Place } from '../../types/index';
+import type { ContentItem } from '../../types';
+
+const { slug } = Astro.params;
+
+let place: Place | null = null;
+
+// 1. Try fetching from Supabase
+if (slug) {
+    const { data, error } = await supabase
+        .from('content_items')
+        .select('*')
+        .eq('slug', slug)
+        .single();
+
+    if (data) {
+        const item = data as ContentItem;
+        // Map ContentItem + metadata to Place
+        place = {
+            name: item.title,
+            slug: item.slug,
+            description: item.content,
+            imageUrl: item.image_url,
+            location: item.metadata?.location,
+            established: item.metadata?.established,
+            significance: item.metadata?.significance,
+            facts: item.metadata?.facts || [],
+            publishedAt: item.published_at
+        };
+    }
+}
+
+// 2. Fallback to Mock Data
+if (!place && slug) {
+    const mockPlace = places.find(p => p.slug === slug);
+    if (mockPlace) {
+        place = mockPlace;
+    }
+}
+
+// Fetch Related Places
+let relatedPlaces = [];
+if (place) {
+    const { data: related } = await supabase
+        .from('content_items')
+        .select('title, slug, image_url, metadata')
+        .textSearch('category', 'wurare')
+        .neq('slug', place.slug)
+        .limit(2);
+        
+    if (related) {
+        relatedPlaces = related.map(p => ({
+            name: p.title,
+            slug: p.slug,
+            imageUrl: p.image_url,
+            location: p.metadata?.location
+        }));
+    }
+}
+
+if (!place) {
+    return Astro.redirect('/404');
+}
+
+const { name, location, established, significance, description, facts, imageUrl } = place;
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "LandmarksOrHistoricalBuildings",
+  "name": name,
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": location,
+    "addressCountry": "Nigeria"
+  },
+  "description": description?.replace(/<[^>]*>?/gm, '').substring(0, 160),
+  "image": imageUrl || "https://masanawa.com/images/placeholders/place.png",
+  "dateCreated": established
+};
+---
+
+<MainLayout title={`${name} - Masanawa`}>
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} slot="head" />
+    
+    <!-- Breadcrumb -->
+    <nav class="bg-gray-100 dark:bg-slate-900 border-b border-gray-200 dark:border-slate-800 py-3 px-4 sm:px-6 lg:px-8 mb-8">
+        <ol class="flex items-center space-x-2 text-sm text-gray-500 dark:text-slate-400">
+            <li><a href="/" class="hover:text-brand-news transition">Home</a></li>
+            <li><svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></li>
+            <li><a href="/wurare" class="hover:text-brand-news transition">Wurare</a></li>
+            <li><svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg></li>
+            <li class="font-medium text-gray-900 dark:text-white truncate">{name}</li>
+        </ol>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <!-- Hero Section -->
+        <div class="relative h-[50vh] min-h-[400px] rounded-3xl overflow-hidden mb-12 group shadow-2xl">
+            <div class="absolute inset-0 bg-gray-800 dark:bg-slate-800">
+                {imageUrl ? (
+                    <img src={imageUrl} alt={name} class="w-full h-full object-cover opacity-70" />
+                ) : (
+                    <div class="w-full h-full flex items-center justify-center text-gray-600 dark:text-slate-600 text-9xl opacity-20">🏙️</div>
+                )}
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent"></div>
+            
+            <div class="absolute bottom-0 left-0 p-8 md:p-12 w-full">
+                <div class="max-w-4xl">
+                    <div class="flex items-center space-x-3 text-white/90 mb-4 text-sm font-bold uppercase tracking-widest">
+                        <span class="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full">{location || 'Unknown Location'}</span>
+                        {established && (
+                            <>
+                                <span>•</span>
+                                <span>Est. {established}</span>
+                            </>
+                        )}
+                    </div>
+                    <h1 class="text-4xl md:text-6xl font-serif font-bold text-white mb-4 leading-tight drop-shadow-lg">{name}</h1>
+                    <p class="text-xl text-gray-200 max-w-2xl font-light">{significance}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+            <!-- Main Content -->
+            <div class="lg:col-span-8">
+                <div class="prose prose-lg dark:prose-invert max-w-none text-gray-700 dark:text-gray-300 prose-headings:font-serif prose-headings:text-gray-900 dark:prose-headings:text-white first-letter:text-5xl first-letter:font-serif first-letter:font-bold first-letter:text-brand-news first-letter:float-left first-letter:mr-3 leading-relaxed" set:html={description} />
+                
+                <!-- Gallery Placeholder -->
+                <div class="mt-12 mb-12">
+                    <h3 class="text-2xl font-serif font-bold text-gray-900 dark:text-white mb-6">Gallery</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <div class="aspect-square bg-gray-200 dark:bg-slate-800 rounded-xl"></div>
+                        <div class="aspect-square bg-gray-200 dark:bg-slate-800 rounded-xl"></div>
+                        <div class="aspect-square bg-gray-200 dark:bg-slate-800 rounded-xl"></div>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-2 italic">More images coming soon.</p>
+                </div>
+
+                <!-- Related Places -->
+                {relatedPlaces.length > 0 && (
+                    <div class="mt-12 pt-8 border-t border-gray-200 dark:border-slate-800">
+                        <h3 class="text-xl font-serif font-bold text-gray-900 dark:text-white mb-6">Nearby & Related Places</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            {relatedPlaces.map((p) => (
+                                <a href={`/wurare/${p.slug}`} class="group block bg-white dark:bg-slate-900 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition border border-gray-100 dark:border-slate-800">
+                                    <div class="aspect-video bg-gray-200 dark:bg-slate-800 relative overflow-hidden">
+                                        {p.imageUrl ? (
+                                            <img src={p.imageUrl} alt={p.name} class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                                        ) : (
+                                            <div class="w-full h-full flex items-center justify-center text-gray-400">
+                                                <span class="text-4xl">🏙️</span>
+                                            </div>
+                                        )}
+                                        <div class="absolute bottom-2 left-2 bg-black/50 backdrop-blur-sm text-white text-xs px-2 py-1 rounded">
+                                            {p.location || 'Nigeria'}
+                                        </div>
+                                    </div>
+                                    <div class="p-4">
+                                        <h4 class="font-bold text-gray-900 dark:text-white group-hover:text-brand-news transition truncate">{p.name}</h4>
+                                    </div>
+                                </a>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                <!-- Share Buttons -->
+                <div class="mt-12 pt-8 border-t border-gray-200 dark:border-slate-800">
+                    <h3 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-4">Share This Place</h3>
+                    <div class="flex space-x-2">
+                        <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm font-medium">Facebook</button>
+                        <button class="bg-sky-500 text-white px-4 py-2 rounded-lg hover:bg-sky-600 transition text-sm font-medium">Twitter</button>
+                        <button class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition text-sm font-medium">WhatsApp</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar Info -->
+            <div class="lg:col-span-4 space-y-8">
+                <!-- Key Facts -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 shadow-sm border border-gray-200 dark:border-slate-800">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-6 uppercase tracking-wide border-b border-gray-200 dark:border-slate-700 pb-2">Key Facts</h3>
+                    
+                    <div class="space-y-6">
+                        {facts && facts.length > 0 ? facts.map((fact: { label: string; value: string }) => (
+                            <div>
+                                <span class="block text-xs font-bold text-gray-400 uppercase mb-1">{fact.label}</span>
+                                <span class="block text-lg font-medium text-gray-900 dark:text-white">{fact.value}</span>
+                            </div>
+                        )) : (
+                            <p class="text-gray-500 dark:text-slate-400 italic">No detailed facts available yet.</p>
+                        )}
+                    </div>
+
+                    <div class="mt-8 pt-8 border-t border-gray-200 dark:border-slate-700">
+                        <button class="w-full bg-brand-news text-white font-bold py-3 rounded-xl hover:bg-blue-700 transition flex items-center justify-center shadow-lg shadow-blue-900/20">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            View on Map
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Visitor Info -->
+                <div class="bg-blue-50 dark:bg-slate-800/50 rounded-2xl p-8 border border-blue-100 dark:border-slate-700">
+                    <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-brand-news" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Visitor Information
+                    </h3>
+                    <ul class="space-y-3 text-sm text-gray-700 dark:text-gray-300">
+                        <li class="flex justify-between">
+                            <span>Open:</span>
+                            <span class="font-medium">Daily, 9am - 5pm</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Entry Fee:</span>
+                            <span class="font-medium">Free</span>
+                        </li>
+                        <li class="flex justify-between">
+                            <span>Guide:</span>
+                            <span class="font-medium">Available on request</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</MainLayout>

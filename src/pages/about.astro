@@ -1,0 +1,55 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import Button from '../components/Button.astro';
+---
+
+<MainLayout title="About Masanawa">
+  <div class="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800 overflow-hidden">
+      <div class="relative h-64 sm:h-80">
+        <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80" alt="Open Book" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end">
+            <div class="p-8">
+                <h1 class="text-4xl font-serif font-bold text-white mb-2">About Masanawa</h1>
+                <p class="text-gray-300 text-lg">Preserving Heritage, Empowering the Future.</p>
+            </div>
+        </div>
+      </div>
+      
+      <div class="p-8 sm:p-12 prose prose-lg dark:prose-invert max-w-none">
+        <p class="lead text-xl text-gray-600 dark:text-gray-400 mb-8">
+          Masanawa is a revolutionary platform dedicated to the preservation, promotion, and evolution of Hausa knowledge and culture.
+        </p>
+        <p>
+          "Masanawa" translates to "The Knowledgeable Ones" or "The Experts" in Hausa. Our mission is to build a digital home for the millions of Hausa speakers worldwide, providing a space where our rich history meets modern technology.
+        </p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 my-12 not-prose">
+            <div class="bg-blue-50 dark:bg-blue-900/20 p-6 rounded-xl border border-blue-100 dark:border-blue-800">
+                <h3 class="text-xl font-bold text-brand-news mb-3">Our Vision</h3>
+                <p class="text-gray-700 dark:text-gray-300">
+                    We envision a world where high-quality, educational, and entertaining content in Hausa is instantly accessible to everyone. From folklore to modern science, we bring it all to you.
+                </p>
+            </div>
+            <div class="bg-purple-50 dark:bg-purple-900/20 p-6 rounded-xl border border-purple-100 dark:border-purple-800">
+                <h3 class="text-xl font-bold text-purple-600 dark:text-purple-400 mb-3">Powered by AI</h3>
+                <p class="text-gray-700 dark:text-gray-300">
+                    At the core of Masanawa is an advanced Artificial Intelligence engine designed to research, write, and narrate stories that matter to our community, ensuring scale and quality.
+                </p>
+            </div>
+        </div>
+
+        <h2>Join Our Journey</h2>
+        <p>
+            Whether you are a student, a scholar, or simply someone who loves the Hausa language, Masanawa is for you. Explore our articles, listen to our stories, and help us grow this repository of knowledge.
+        </p>
+
+        <div class="mt-8 not-prose">
+            <Button href="/contact" variant="primary" size="lg" class="rounded-full shadow-lg">
+                Contact Us
+            </Button>
+        </div>
+      </div>
+    </div>
+  </div>
+</MainLayout>

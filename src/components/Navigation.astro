@@ -1,0 +1,164 @@
+---
+import SearchModal from './SearchModal.astro';
+const links = [
+  { name: "Home", href: "/" },
+  { name: "Labarai (News)", href: "/labarai" },
+  { name: "Mutane (People)", href: "/mutane" },
+  { name: "Wurare (Places)", href: "/wurare" },
+  { name: "Kamus (Encyclopedia)", href: "/kamus" },
+];
+---
+
+<nav class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-gray-200 dark:border-slate-800 sticky top-0 z-50 transition-colors duration-300 supports-[backdrop-filter]:bg-white/60 dark:supports-[backdrop-filter]:bg-slate-900/60">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between h-16">
+      <div class="flex">
+        <div class="flex-shrink-0 flex items-center">
+          <a href="/" class="text-2xl font-bold text-brand-news tracking-tight">
+            Masanawa
+          </a>
+        </div>
+        <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+          {links.map((link) => (
+            <a
+              href={link.href}
+              class="inline-flex items-center px-1 pt-1 border-b-2 border-transparent text-sm font-medium text-gray-500 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white hover:border-brand-news transition duration-150 ease-in-out"
+            >
+              {link.name}
+            </a>
+          ))}
+        </div>
+      </div>
+      <div class="hidden sm:ml-6 sm:flex sm:items-center space-x-4">
+        <button 
+            type="button" 
+            class="text-gray-400 dark:text-slate-400 hover:text-gray-500 dark:hover:text-white focus:outline-none transition-colors"
+            onclick="window.dispatchEvent(new CustomEvent('open-search'))"
+            aria-label="Search"
+        >
+            <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+        </button>
+        
+        <!-- Theme Toggle (Desktop) -->
+        <button
+            type="button"
+            class="theme-toggle text-gray-400 dark:text-slate-400 hover:text-gray-500 dark:hover:text-white focus:outline-none transition-colors"
+            aria-label="Toggle Dark Mode"
+        >
+            <svg class="theme-toggle-dark-icon hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+            <svg class="theme-toggle-light-icon hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+        </button>
+
+
+      </div>
+      <div class="-mr-2 flex items-center sm:hidden space-x-2">
+        <!-- Theme Toggle (Mobile) -->
+        <button
+            type="button"
+            class="theme-toggle p-2 text-gray-400 dark:text-slate-400 hover:text-gray-500 dark:hover:text-white focus:outline-none transition-colors"
+            aria-label="Toggle Dark Mode"
+        >
+            <svg class="theme-toggle-dark-icon hidden w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+            <svg class="theme-toggle-light-icon hidden w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+        </button>
+        <!-- Mobile Search Button -->
+        <button 
+            type="button" 
+            class="p-2 text-gray-400 dark:text-slate-400 hover:text-gray-500 dark:hover:text-white"
+            onclick="window.dispatchEvent(new CustomEvent('open-search'))"
+            aria-label="Search"
+        >
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+        </button>
+        <!-- Mobile menu button -->
+        <button type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 dark:text-slate-400 hover:text-gray-500 dark:hover:text-white hover:bg-gray-100 dark:hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-news" aria-controls="mobile-menu" aria-expanded="false">
+          <span class="sr-only">Open main menu</span>
+          <svg class="block h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile menu, show/hide based on menu state. -->
+  <div class="sm:hidden hidden bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-800" id="mobile-menu">
+    <div class="pt-2 pb-3 space-y-1">
+      {links.map((link) => (
+        <a
+          href={link.href}
+          class="block pl-3 pr-4 py-2 border-l-4 border-transparent text-base font-medium text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-slate-800 hover:border-brand-news"
+          onclick="document.getElementById('mobile-menu').classList.add('hidden')"
+        >
+          {link.name}
+        </a>
+      ))}
+    </div>
+  </div>
+</nav>
+
+<SearchModal />
+
+<script>
+  function setupMobileMenu() {
+    const btn = document.querySelector('button[aria-controls="mobile-menu"]');
+    const menu = document.getElementById('mobile-menu');
+
+    if (btn && menu) {
+        // Remove old listener to avoid duplicates if re-running
+        const newBtn = btn.cloneNode(true);
+        btn.parentNode?.replaceChild(newBtn, btn);
+        
+        newBtn.addEventListener('click', () => {
+            const expanded = newBtn.getAttribute('aria-expanded') === 'true' || false;
+            newBtn.setAttribute('aria-expanded', (!expanded).toString());
+            menu.classList.toggle('hidden');
+        });
+    }
+  }
+
+  // Run on initial load
+  setupMobileMenu();
+
+  // Run on view transitions navigation
+  document.addEventListener('astro:page-load', setupMobileMenu);
+
+  // Theme Toggle Logic
+  const themeToggleBtns = document.querySelectorAll('.theme-toggle');
+  
+  // Initial State
+  const isDark = localStorage.getItem('color-theme') === 'dark' || 
+                 (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+  // Update UI based on state
+  function updateThemeUI(dark) {
+      if (dark) {
+          document.documentElement.classList.add('dark');
+          document.querySelectorAll('.theme-toggle-light-icon').forEach(el => el.classList.remove('hidden'));
+          document.querySelectorAll('.theme-toggle-dark-icon').forEach(el => el.classList.add('hidden'));
+      } else {
+          document.documentElement.classList.remove('dark');
+          document.querySelectorAll('.theme-toggle-light-icon').forEach(el => el.classList.add('hidden'));
+          document.querySelectorAll('.theme-toggle-dark-icon').forEach(el => el.classList.remove('hidden'));
+      }
+  }
+
+  updateThemeUI(isDark);
+
+  themeToggleBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+          const isDarkNow = document.documentElement.classList.contains('dark');
+          const newMode = !isDarkNow;
+          
+          // Update LocalStorage
+          localStorage.setItem('color-theme', newMode ? 'dark' : 'light');
+          
+          // Update UI
+          updateThemeUI(newMode);
+      });
+  });
+</script>
