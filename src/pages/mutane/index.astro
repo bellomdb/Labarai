@@ -35,7 +35,10 @@ if (peopleData && peopleData.length > 0) {
         name: p.title,
         role: p.metadata?.role || 'Notable Figure',
         slug: p.slug,
-        imageUrl: p.image_url
+        imageUrl: p.image_url,
+        born: p.metadata?.born,
+        died: p.metadata?.died,
+        origin: p.metadata?.origin
     }));
 } else if (page === 1) {
     people = mockPeople;
@@ -63,13 +66,16 @@ const hasPrev = page > 1;
 
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
     <!-- Grid -->
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8">
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
         {people.map((person) => (
             <ProfileCard 
                 name={person.name} 
                 role={person.role} 
                 slug={person.slug} 
                 imageUrl={person.imageUrl || `https://ui-avatars.com/api/?name=${person.name}&background=random`}
+                born={person.born}
+                died={person.died}
+                origin={person.origin}
             />
         ))}
     </div>

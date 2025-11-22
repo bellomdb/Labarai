@@ -89,6 +89,15 @@ CREATE TABLE IF NOT EXISTS subscribers (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- Agent Logs Table
+CREATE TABLE IF NOT EXISTS agent_logs (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    action TEXT NOT NULL,
+    status TEXT NOT NULL, -- 'success', 'failure'
+    details JSONB,
+    timestamp TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- 3. ENABLE ROW LEVEL SECURITY
 ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE content_items ENABLE ROW LEVEL SECURITY;
@@ -97,6 +106,7 @@ ALTER TABLE comments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE ai_tasks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE system_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE subscribers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE agent_logs ENABLE ROW LEVEL SECURITY;
 
 -- 4. CLEANUP EXISTING POLICIES
 DROP POLICY IF EXISTS "Public profiles are viewable by everyone" ON profiles;
@@ -114,6 +124,7 @@ DROP POLICY IF EXISTS "Admins can manage AI tasks" ON ai_tasks;
 DROP POLICY IF EXISTS "Admins can manage system settings" ON system_settings;
 DROP POLICY IF EXISTS "Anyone can subscribe" ON subscribers;
 DROP POLICY IF EXISTS "Admins can view subscribers" ON subscribers;
+DROP POLICY IF EXISTS "Admins can manage agent logs" ON agent_logs;
 
 -- 5. DEFINE POLICIES
 
@@ -216,6 +227,17 @@ WITH CHECK (true);
 
 CREATE POLICY "Admins can view subscribers" 
 ON subscribers FOR SELECT 
+USING (
+  EXISTS (
+    SELECT 1 FROM profiles 
+    WHERE profiles.id = auth.uid() 
+    AND profiles.role = 'admin'
+  )
+);
+
+-- AGENT LOGS
+CREATE POLICY "Admins can manage agent logs" 
+ON agent_logs FOR ALL 
 USING (
   EXISTS (
     SELECT 1 FROM profiles 

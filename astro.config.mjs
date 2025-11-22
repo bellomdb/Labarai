@@ -17,7 +17,8 @@ export default defineConfig({
       'pollinations.ai',
       'oaidalleapiprodscus.blob.core.windows.net',
       'lh3.googleusercontent.com', // Google user avatars
-      'ui-avatars.com' // Fallback avatars
+      'ui-avatars.com', // Fallback avatars
+      'images.unsplash.com'
     ],
     remotePatterns: [{ protocol: "https" }],
   },

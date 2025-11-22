@@ -11,6 +11,9 @@ import { people as mockPeople, places as mockPlaces } from '../lib/mockData';
 import { supabase } from '../lib/supabase';
 // ... (rest of the script)
 
+// Set Cache Control for better performance
+Astro.response.headers.set('Cache-Control', 'public, max-age=300, s-maxage=3600');
+
 let articles = [];
 let featuredArticle = null;
 let topStories = [];
@@ -177,26 +180,37 @@ const schema = {
             </div>
         </div>
 
-        <!-- Main Lead Story (6 cols) -->
+        <!-- Main Lead Story (6 cols) - Upgraded Design -->
         <div class="lg:col-span-6 order-1 lg:order-2">
-            <article class="relative h-[400px] sm:h-[500px] rounded-xl overflow-hidden group shadow-lg">
+            <article class="relative h-[400px] sm:h-[500px] rounded-2xl overflow-hidden group shadow-2xl">
                 <a href={`/labarai/${featuredArticle.slug}`} class="block w-full h-full">
                     {featuredArticle.image_url ? (
-                        <img src={featuredArticle.image_url} width="800" height="500" alt={featuredArticle.title} class="w-full h-full object-cover" />
+                        <img 
+                            src={featuredArticle.image_url} 
+                            alt={featuredArticle.title} 
+                            class="w-full h-full object-cover transform group-hover:scale-105 transition duration-700 ease-out"
+                            loading="eager"
+                            fetchpriority="high"
+                            decoding="async"
+                        />
                     ) : (
-                        <div class="w-full h-full bg-gray-200 dark:bg-slate-800 flex items-center justify-center text-gray-400 dark:text-slate-600"><span class="text-6xl">📷</span></div>
+                        <div class="w-full h-full bg-slate-800 flex items-center justify-center text-slate-600"><span class="text-6xl">📷</span></div>
                     )}
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
-                    <div class="absolute bottom-0 left-0 p-6 sm:p-8 w-full">
-                        <span class="bg-brand-news text-white px-3 py-1 rounded-sm text-xs font-bold uppercase mb-3 inline-block tracking-wider">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/60 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 p-6 sm:p-8 w-full flex flex-col items-center text-center">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-news text-white mb-3 shadow-sm">
                             {featuredArticle.categories?.name || "Featured"}
                         </span>
-                        <h1 class="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-serif font-bold text-white leading-tight mb-3 sm:mb-4 group-hover:text-brand-news transition">
+                        <h1 class="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-serif font-bold text-white leading-tight mb-3 group-hover:text-blue-200 transition-colors drop-shadow-lg">
                             {featuredArticle.title}
                         </h1>
-                        <p class="text-gray-300 text-xs sm:text-sm md:text-base line-clamp-2 max-w-xl font-light">
+                        <p class="text-slate-200 text-xs sm:text-sm md:text-base line-clamp-2 font-light max-w-xl drop-shadow-md mx-auto">
                             {featuredArticle.summary}
                         </p>
+                        <div class="mt-4 flex items-center justify-center text-slate-300 text-xs font-medium">
+                            <span class="mr-3">By {featuredArticle.author || 'Masanawa Team'}</span>
+                            <span>&bull; {new Date(featuredArticle.published_at).toLocaleDateString()}</span>
+                        </div>
                     </div>
                 </a>
             </article>

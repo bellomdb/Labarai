@@ -4,8 +4,8 @@ import { supabase } from './lib/supabase';
 export const onRequest = defineMiddleware(async (context, next) => {
     const { url, request, redirect } = context;
 
-    // 1. Protect /kwata and /api/kwata routes (except login)
-    if ((url.pathname.startsWith('/kwata') || url.pathname.startsWith('/api/kwata')) && url.pathname !== '/kwata' && url.pathname !== '/kwata/login') {
+    // 1. Protect /kwata, /api/kwata, and /api/agent routes (except login)
+    if ((url.pathname.startsWith('/kwata') || url.pathname.startsWith('/api/kwata') || url.pathname.startsWith('/api/agent')) && url.pathname !== '/kwata' && url.pathname !== '/kwata/login') {
 
         const token = context.cookies.get('sb-access-token')?.value;
         const refreshToken = context.cookies.get('sb-refresh-token')?.value;

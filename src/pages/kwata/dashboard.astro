@@ -94,6 +94,40 @@ const stats = [
     ))}
   </div>
 
+  <!-- Content Sections Grid -->
+  <h2 class="text-lg font-medium text-white mb-4">Content Sections</h2>
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+    {[
+      { id: 'news', name: 'Labarai (News)', desc: 'Breaking news and updates', icon: '📰', color: 'blue' },
+      { id: 'biography', name: 'Mutane (People)', desc: 'Biographies of notable figures', icon: '👥', color: 'purple' },
+      { id: 'place', name: 'Wurare (Places)', desc: 'Locations and landmarks', icon: '📍', color: 'green' },
+      { id: 'history', name: 'Tarihi (History)', desc: 'Historical events and records', icon: '📜', color: 'amber' },
+      { id: 'culture', name: 'Al\'ada (Culture)', desc: 'Cultural practices and traditions', icon: '🎭', color: 'pink' },
+      { id: 'reference', name: 'Kamus (Reference)', desc: 'Dictionary and encyclopedia', icon: '📚', color: 'indigo' },
+      { id: 'howto', name: 'Koyarwa (How-to)', desc: 'Guides and tutorials', icon: '🛠️', color: 'cyan' },
+      { id: 'analysis', name: 'Sharhi (Analysis)', desc: 'In-depth analysis and opinion', icon: '🧠', color: 'teal' },
+    ].map((section) => (
+      <div class="bg-slate-900 rounded-lg border border-slate-800 p-5 hover:border-slate-700 transition-colors">
+        <div class="flex items-center justify-between mb-4">
+          <div class={`h-10 w-10 rounded-md flex items-center justify-center bg-${section.color}-900/30 text-${section.color}-400 text-xl`}>
+            {section.icon}
+          </div>
+          <span class="text-xs font-medium text-slate-500 uppercase">{section.id}</span>
+        </div>
+        <h3 class="text-lg font-medium text-white mb-1">{section.name}</h3>
+        <p class="text-sm text-slate-400 mb-4 h-10">{section.desc}</p>
+        <div class="flex space-x-2">
+          <a href={`/kwata/content?type=${section.id}`} class="flex-1 text-center px-3 py-2 rounded-md text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
+            View All
+          </a>
+          <a href={`/kwata/content/new?type=${section.id}`} class="flex-1 text-center px-3 py-2 rounded-md text-sm font-medium bg-slate-800 text-brand-news hover:bg-brand-news hover:text-white transition-colors border border-slate-700 hover:border-brand-news">
+            + Create
+          </a>
+        </div>
+      </div>
+    ))}
+  </div>
+
   <!-- Recent Content -->
   <div class="bg-slate-900 rounded-lg border border-slate-800 overflow-hidden">
     <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between">

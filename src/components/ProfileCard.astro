@@ -5,41 +5,84 @@ interface Props {
   slug: string;
   imageUrl?: string;
   gender?: 'male' | 'female';
+  born?: string;
+  died?: string;
+  origin?: string;
 }
 
-const { name, role, slug, imageUrl, gender = 'male' } = Astro.props;
+const { name, role, slug, imageUrl, gender = 'male', born, died, origin } = Astro.props;
 ---
 
-<a href={`/mutane/${slug}`} class="group block text-center">
-  <div class="relative inline-block mb-3 w-full max-w-[128px]">
-    <div class="w-full aspect-square mx-auto rounded-xl overflow-hidden border-2 border-gray-100 dark:border-slate-800 shadow-sm group-hover:border-brand-news transition-colors duration-300 bg-gray-100 dark:bg-slate-800">
+<a href={`/mutane/${slug}`} class="group block h-full">
+  <div class="relative h-full bg-white dark:bg-slate-900 rounded-xl overflow-hidden border border-gray-100 dark:border-slate-800 shadow-sm hover:shadow-xl hover:border-brand-news dark:hover:border-brand-news transition-all duration-300 flex flex-col">
+    
+    <!-- Image Container -->
+    <div class="relative w-full aspect-[4/5] overflow-hidden bg-gray-100 dark:bg-slate-800">
       {imageUrl ? (
         <img 
           src={imageUrl} 
           alt={name} 
           loading="lazy"
-          class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500"
+          decoding="async"
+          fetchpriority="low"
+          class="w-full h-full object-cover transform group-hover:scale-105 transition duration-700 ease-out"
         />
       ) : (
         <div class="w-full h-full flex items-center justify-center">
             {gender === 'female' ? (
-                <svg class="w-3/4 h-3/4 text-gray-300 dark:text-slate-600" viewBox="0 0 24 24" fill="currentColor">
+                <svg class="w-24 h-24 text-gray-300 dark:text-slate-700" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
                 </svg>
             ) : (
-                <svg class="w-3/4 h-3/4 text-gray-300 dark:text-slate-600" viewBox="0 0 24 24" fill="currentColor">
+                <svg class="w-24 h-24 text-gray-300 dark:text-slate-700" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
                 </svg>
             )}
         </div>
       )}
+      
+      <!-- Overlay Gradient -->
+      <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/40 to-transparent opacity-90 transition-opacity"></div>
+      
+      <!-- Text Content Overlay -->
+      <div class="absolute bottom-0 left-0 right-0 p-5 text-center">
+        <h3 class="text-xl font-serif font-bold text-white leading-tight mb-4 group-hover:text-brand-news transition-colors drop-shadow-md">
+          {name}
+        </h3>
+        
+        <div class="border-t border-slate-700/50 pt-3">
+          <div class="flex justify-between items-start text-xs text-slate-300 mb-2">
+             <div class="text-left">
+                {born ? (
+                  <>
+                    <span class="block font-medium text-white text-sm">{born}</span>
+                    <span class="text-[10px] opacity-60 uppercase tracking-wider">Born</span>
+                  </>
+                ) : (
+                  <span class="opacity-0">.</span>
+                )}
+             </div>
+             <div class="text-right">
+                {died ? (
+                  <>
+                    <span class="block font-medium text-white text-sm">{died}</span>
+                    <span class="text-[10px] opacity-60 uppercase tracking-wider">Died</span>
+                  </>
+                ) : (
+                  <span class="opacity-0">.</span>
+                )}
+             </div>
+          </div>
+          
+          {origin && (
+            <div class="text-center pt-1">
+              <div class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-slate-800/80 border border-slate-700 backdrop-blur-sm">
+                <span class="text-[10px] font-medium text-brand-news uppercase tracking-wide">{origin}</span>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   </div>
-  
-  <h3 class="text-lg font-serif font-bold text-gray-900 dark:text-white group-hover:text-brand-news transition-colors">
-    {name}
-  </h3>
-  <p class="text-sm text-gray-500 dark:text-slate-400 uppercase tracking-wide text-[10px] font-medium mt-1">
-    {role}
-  </p>
 </a>

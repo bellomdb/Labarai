@@ -22,6 +22,8 @@ const { title, slug, imageUrl, category, publishedAt, basePath = 'labarai' } = A
         src={imageUrl} 
         alt={title} 
         loading="lazy"
+        decoding="async"
+        fetchpriority="low"
         class="w-full h-full object-cover transform group-hover:scale-105 transition duration-500"
       />
     ) : (

@@ -17,11 +17,9 @@ export default {
                     950: '#020617',
                 },
             },
-            fontFamily: {
-                sans: ['Inter', 'sans-serif'],
-                serif: ['Merriweather', 'serif'],
-                mono: ['Roboto Mono', 'monospace'],
-            },
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
         },
     },
     plugins: [

@@ -3,18 +3,25 @@
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 import { supabase } from '../../../lib/supabase';
 
-// Pagination
+// Pagination & Filtering
 const page = parseInt(Astro.url.searchParams.get('page') || '1');
+const typeFilter = Astro.url.searchParams.get('type');
 const limit = 20;
 const start = (page - 1) * limit;
 const end = start + limit - 1;
 
-// Fetch content with pagination
-const { data: contentItems, count } = await supabase
+// Build query
+let query = supabase
   .from('content_items')
   .select('*, categories(name, slug)', { count: 'exact' })
   .order('created_at', { ascending: false })
   .range(start, end);
+
+if (typeFilter) {
+  query = query.eq('type', typeFilter);
+}
+
+const { data: contentItems, count } = await query;
 
 const totalPages = count ? Math.ceil(count / limit) : 1;
 const hasPrev = page > 1;
@@ -27,16 +34,18 @@ const hasNext = page < totalPages;
     <div class="md:flex md:items-center md:justify-between">
       <div class="min-w-0 flex-1">
         <h2 class="text-2xl font-bold leading-7 text-white sm:truncate sm:text-3xl sm:tracking-tight">
-          Content Management
+          {typeFilter ? `${typeFilter.charAt(0).toUpperCase() + typeFilter.slice(1)} Management` : 'Content Management'}
         </h2>
-        <p class="mt-2 text-sm text-slate-400">Manage all your articles, drafts, and published content.</p>
+        <p class="mt-2 text-sm text-slate-400">
+          {typeFilter ? `Manage your ${typeFilter} articles.` : 'Manage all your articles, drafts, and published content.'}
+        </p>
       </div>
       <div class="mt-4 flex md:ml-4 md:mt-0">
-        <a href="/kwata/content/new" class="inline-flex items-center rounded-md bg-brand-news px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-600">
+        <a href={`/kwata/content/new${typeFilter ? `?type=${typeFilter}` : ''}`} class="inline-flex items-center rounded-md bg-brand-news px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-600">
           <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
           </svg>
-          New Article
+          New {typeFilter ? typeFilter.charAt(0).toUpperCase() + typeFilter.slice(1) : 'Article'}
         </a>
       </div>
     </div>
@@ -191,7 +200,7 @@ const hasNext = page < totalPages;
         </div>
         <div>
           <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
-            <a href={hasPrev ? `?page=${page - 1}` : '#'} class={`relative inline-flex items-center rounded-l-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-slate-700 hover:bg-slate-800 focus:z-20 focus:outline-offset-0 ${!hasPrev ? 'pointer-events-none opacity-50' : ''}`}>
+            <a href={hasPrev ? `?page=${page - 1}${typeFilter ? `&type=${typeFilter}` : ''}` : '#'} class={`relative inline-flex items-center rounded-l-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-slate-700 hover:bg-slate-800 focus:z-20 focus:outline-offset-0 ${!hasPrev ? 'pointer-events-none opacity-50' : ''}`}>
               <span class="sr-only">Previous</span>
               <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd" />
@@ -203,7 +212,7 @@ const hasNext = page < totalPages;
               Page {page} of {totalPages}
             </span>
 
-            <a href={hasNext ? `?page=${page + 1}` : '#'} class={`relative inline-flex items-center rounded-r-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-slate-700 hover:bg-slate-800 focus:z-20 focus:outline-offset-0 ${!hasNext ? 'pointer-events-none opacity-50' : ''}`}>
+            <a href={hasNext ? `?page=${page + 1}${typeFilter ? `&type=${typeFilter}` : ''}` : '#'} class={`relative inline-flex items-center rounded-r-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-slate-700 hover:bg-slate-800 focus:z-20 focus:outline-offset-0 ${!hasNext ? 'pointer-events-none opacity-50' : ''}`}>
               <span class="sr-only">Next</span>
               <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
@@ -214,8 +223,8 @@ const hasNext = page < totalPages;
       </div>
       <!-- Mobile Pagination -->
       <div class="flex flex-1 justify-between sm:hidden">
-        <a href={hasPrev ? `?page=${page - 1}` : '#'} class={`relative inline-flex items-center rounded-md border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-700 ${!hasPrev ? 'pointer-events-none opacity-50' : ''}`}>Previous</a>
-        <a href={hasNext ? `?page=${page + 1}` : '#'} class={`relative inline-flex items-center rounded-md border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-700 ${!hasNext ? 'pointer-events-none opacity-50' : ''}`}>Next</a>
+        <a href={hasPrev ? `?page=${page - 1}${typeFilter ? `&type=${typeFilter}` : ''}` : '#'} class={`relative inline-flex items-center rounded-md border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-700 ${!hasPrev ? 'pointer-events-none opacity-50' : ''}`}>Previous</a>
+        <a href={hasNext ? `?page=${page + 1}${typeFilter ? `&type=${typeFilter}` : ''}` : '#'} class={`relative inline-flex items-center rounded-md border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-700 ${!hasNext ? 'pointer-events-none opacity-50' : ''}`}>Next</a>
       </div>
     </div>
   </div>
