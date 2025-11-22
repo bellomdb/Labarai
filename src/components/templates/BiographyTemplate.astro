@@ -1,12 +1,17 @@
 ---
 import type { ContentItem } from '../../types';
 
+import { marked } from 'marked';
+
 interface Props {
   article: ContentItem;
   relatedArticles: any[];
 }
 
 const { article, relatedArticles } = Astro.props;
+
+// Parse markdown content
+const bioHtml = article.content ? marked.parse(article.content) : '';
 
 // Map ContentItem + metadata to Person-like structure
 const person = {
@@ -18,7 +23,7 @@ const person = {
     born: article.metadata?.born,
     died: article.metadata?.died,
     origin: article.metadata?.origin,
-    bio: article.content,
+    bio: bioHtml, // Use parsed HTML
     quote: article.metadata?.quote,
     timeline: article.metadata?.timeline || []
 };

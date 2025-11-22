@@ -10,7 +10,7 @@ const limit = 12;
 const start = (page - 1) * limit;
 const end = start + limit - 1;
 
-let places = [];
+let places: any[] = [];
 let totalCount = 0;
 
 // Fetch Places from Supabase
@@ -22,7 +22,7 @@ const { count } = await supabase
 
 totalCount = count || 0;
 
-const { data: placesData, error } = await supabase
+const { data: placesData } = await supabase
     .from('content_items')
     .select('*, categories!inner(name)')
     .eq('categories.name', 'Wurare')
@@ -59,7 +59,7 @@ const hasPrev = page > 1;
     <div class="relative max-w-7xl mx-auto text-center">
         <h1 class="text-4xl md:text-5xl font-serif font-bold text-white mb-4">Wurare</h1>
         <p class="text-xl text-slate-300 max-w-2xl mx-auto">
-            Explore the historic landmarks, ancient cities, and natural wonders of Hausaland.
+            Binciki wuraren tarihi, tsoffin birane, da abubuwan al'ajabi na Kasar Hausa.
         </p>
     </div>
   </div>
@@ -87,29 +87,29 @@ const hasPrev = page > 1;
         <div class="flex justify-center mt-12 space-x-4">
             {hasPrev ? (
                 <a href={`/wurare?page=${page - 1}`} class="px-4 py-2 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-lg text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700 transition">
-                    &larr; Previous
+                    &larr; Baya
                 </a>
             ) : (
-                <span class="px-4 py-2 border border-transparent text-gray-400 dark:text-slate-600 cursor-not-allowed">&larr; Previous</span>
+                <span class="px-4 py-2 border border-transparent text-gray-400 dark:text-slate-600 cursor-not-allowed">&larr; Baya</span>
             )}
             
             <span class="px-4 py-2 text-gray-600 dark:text-slate-400">
-                Page {page} of {totalPages || 1}
+                Shafi na {page} cikin {totalPages || 1}
             </span>
 
             {hasNext ? (
                 <a href={`/wurare?page=${page + 1}`} class="px-4 py-2 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-lg text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700 transition">
-                    Next &rarr;
+                    Gaba &rarr;
                 </a>
             ) : (
-                <span class="px-4 py-2 border border-transparent text-gray-400 dark:text-slate-600 cursor-not-allowed">Next &rarr;</span>
+                <span class="px-4 py-2 border border-transparent text-gray-400 dark:text-slate-600 cursor-not-allowed">Gaba &rarr;</span>
             )}
         </div>
     )}
     
     {places.length === 0 && (
         <div class="text-center py-20">
-            <p class="text-gray-500 dark:text-slate-400 text-lg">No places found yet. Check back soon!</p>
+            <p class="text-gray-500 dark:text-slate-400 text-lg">Ba a sami wurare ba tukuna. Dawo anjima!</p>
         </div>
     )}
   </div>

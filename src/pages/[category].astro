@@ -5,8 +5,8 @@ import { supabase } from '../lib/supabase';
 import type { Article } from '../types';
 
 // Get the category slug from the URL (e.g., /labarai -> labarai)
-const { pathname } = Astro.url;
-const categorySlug = pathname.split('/').filter(Boolean)[0];
+const { category } = Astro.params;
+const categorySlug = category || 'labarai';
 
 const page = parseInt(Astro.url.searchParams.get('page') || '1');
 const limit = 12;

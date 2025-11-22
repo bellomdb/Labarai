@@ -1,15 +1,15 @@
 import { supabase } from '../lib/supabase';
 
 export async function GET() {
-    const { data: articles } = await supabase
-        .from('content_items')
-        .select('slug, updated_at, categories(slug)')
-        .eq('status', 'published')
-        .order('updated_at', { ascending: false });
+  const { data: articles } = await supabase
+    .from('content_items')
+    .select('slug, updated_at, categories(slug)')
+    .eq('status', 'published')
+    .order('updated_at', { ascending: false });
 
-    const siteUrl = 'https://masanawa.com'; // Should be env var in prod
+  const siteUrl = import.meta.env.SITE || 'https://masanawa.com';
 
-    const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>${siteUrl}/</loc>
@@ -32,22 +32,22 @@ export async function GET() {
     <priority>0.8</priority>
   </url>
   ${articles?.map(article => {
-        // @ts-ignore
-        const categorySlug = article.categories?.slug || 'labarai';
-        return `
+    // @ts-ignore
+    const categorySlug = article.categories?.slug || 'labarai';
+    return `
   <url>
     <loc>${siteUrl}/${categorySlug}/${article.slug}</loc>
     <lastmod>${new Date(article.updated_at).toISOString()}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>`;
-    }).join('')}
+  }).join('')}
 </urlset>`;
 
-    return new Response(sitemap, {
-        headers: {
-            'Content-Type': 'application/xml',
-            'Cache-Control': 'public, max-age=3600'
-        }
-    });
+  return new Response(sitemap, {
+    headers: {
+      'Content-Type': 'application/xml',
+      'Cache-Control': 'public, max-age=3600'
+    }
+  });
 }

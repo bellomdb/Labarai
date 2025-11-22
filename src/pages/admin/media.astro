@@ -1,0 +1,166 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { supabase } from '../../lib/supabase';
+
+// Fetch all uploaded images from storage
+const { data: files, error } = await supabase.storage
+  .from('content-images')
+  .list('', {
+    limit: 100,
+    offset: 0,
+    sortBy: { column: 'created_at', order: 'desc' }
+  });
+
+const images = files?.map(file => ({
+  name: file.name,
+  url: supabase.storage.from('content-images').getPublicUrl(file.name).data.publicUrl,
+  size: file.metadata?.size || 0,
+  created: file.created_at
+})) || [];
+---
+
+<AdminLayout title="Media Library">
+  <div class="mb-8 flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-white">Media Library</h1>
+      <p class="text-slate-400 mt-1">{images.length} images uploaded</p>
+    </div>
+    <button 
+      id="upload-new-btn"
+      class="px-4 py-2 bg-brand-news text-white rounded-md hover:bg-blue-600 text-sm font-medium"
+    >
+      Upload New Image
+    </button>
+  </div>
+
+  <!-- Upload Modal -->
+  <div id="upload-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+    <div class="bg-slate-900 rounded-lg p-6 max-w-md w-full mx-4 border border-slate-800">
+      <h3 class="text-lg font-bold text-white mb-4">Upload Image</h3>
+      <input 
+        type="file" 
+        id="file-input" 
+        accept="image/*"
+        class="block w-full text-sm text-slate-400 mb-4 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-purple-600 file:text-white hover:file:bg-purple-700"
+      />
+      <div class="flex justify-end space-x-3">
+        <button id="cancel-upload" class="px-4 py-2 text-slate-300 hover:text-white">Cancel</button>
+        <button id="confirm-upload" class="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700">Upload</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Grid -->
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    {images.map((image) => (
+      <div class="group relative bg-slate-900 rounded-lg overflow-hidden border border-slate-800 hover:border-brand-news transition">
+        <div class="aspect-square bg-slate-800">
+          <img 
+            src={image.url} 
+            alt={image.name}
+            class="w-full h-full object-cover"
+          />
+        </div>
+        <div class="p-3">
+          <p class="text-xs text-slate-400 truncate">{image.name}</p>
+          <p class="text-xs text-slate-500 mt-1">{(image.size / 1024).toFixed(1)} KB</p>
+        </div>
+        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center space-x-2">
+          <button 
+            class="copy-url-btn px-3 py-1 bg-blue-600 text-white rounded text-xs hover:bg-blue-700"
+            data-url={image.url}
+          >
+            Copy URL
+          </button>
+          <button 
+            class="delete-btn px-3 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700"
+            data-name={image.name}
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  {images.length === 0 && (
+    <div class="text-center py-12 bg-slate-900 rounded-lg border border-slate-800">
+      <p class="text-slate-400">No images uploaded yet</p>
+      <button class="mt-4 px-4 py-2 bg-brand-news text-white rounded-md hover:bg-blue-600 text-sm">
+        Upload Your First Image
+      </button>
+    </div>
+  )}
+</AdminLayout>
+
+<script>
+  import { supabase } from '../../lib/supabase';
+
+  // Upload modal
+  const uploadModal = document.getElementById('upload-modal');
+  const uploadNewBtn = document.getElementById('upload-new-btn');
+  const cancelUpload = document.getElementById('cancel-upload');
+  const confirmUpload = document.getElementById('confirm-upload');
+  const fileInput = document.getElementById('file-input');
+
+  uploadNewBtn?.addEventListener('click', () => {
+    uploadModal?.classList.remove('hidden');
+  });
+
+  cancelUpload?.addEventListener('click', () => {
+    uploadModal?.classList.add('hidden');
+  });
+
+  confirmUpload?.addEventListener('click', async () => {
+    // @ts-ignore
+    const file = fileInput?.files?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+      const res = await fetch('/api/admin/upload-image', {
+        method: 'POST',
+        body: formData
+      });
+
+      if (!res.ok) throw new Error('Upload failed');
+
+      alert('Image uploaded successfully!');
+      window.location.reload();
+    } catch (e) {
+      alert('Failed to upload image');
+    }
+  });
+
+  // Copy URL
+  document.querySelectorAll('.copy-url-btn').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      // @ts-ignore
+      const url = e.target?.dataset.url;
+      await navigator.clipboard.writeText(url);
+      alert('URL copied to clipboard!');
+    });
+  });
+
+  // Delete image
+  document.querySelectorAll('.delete-btn').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      // @ts-ignore
+      const name = e.target?.dataset.name;
+      if (!confirm('Delete this image?')) return;
+
+      const { error } = await supabase.storage
+        .from('content-images')
+        .remove([name]);
+
+      if (error) {
+        alert('Failed to delete image');
+      } else {
+        alert('Image deleted!');
+        window.location.reload();
+      }
+    });
+  });
+</script>

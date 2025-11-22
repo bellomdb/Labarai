@@ -10,6 +10,8 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@astrojs/check": "^0.9.5",
+    "@astrojs/rss": "^4.0.14",
     "@astrojs/sitemap": "^3.6.0",
     "@astrojs/vercel": "^9.0.1",
     "@fontsource/inter": "^5.2.8",
@@ -18,7 +20,10 @@
     "@google/generative-ai": "^0.24.1",
     "@supabase/supabase-js": "^2.84.0",
     "astro": "^5.16.0",
+    "cheerio": "^1.1.2",
     "date-fns": "^4.1.0",
+    "marked": "^17.0.1",
+    "typescript": "^5.9.3",
     "zod": "^3.25.76"
   },
   "devDependencies": {

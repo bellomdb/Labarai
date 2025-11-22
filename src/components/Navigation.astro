@@ -1,11 +1,11 @@
 ---
 import SearchModal from './SearchModal.astro';
 const links = [
-  { name: "Home", href: "/" },
-  { name: "Labarai (News)", href: "/labarai" },
-  { name: "Mutane (People)", href: "/mutane" },
-  { name: "Wurare (Places)", href: "/wurare" },
-  { name: "Kamus (Encyclopedia)", href: "/kamus" },
+  { name: "Gida", href: "/" },
+  { name: "Labarai", href: "/labarai" },
+  { name: "Mutane", href: "/mutane" },
+  { name: "Wurare", href: "/wurare" },
+  { name: "Kamus", href: "/kamus" },
 ];
 ---
 
@@ -14,7 +14,8 @@ const links = [
     <div class="flex justify-between h-16">
       <div class="flex">
         <div class="flex-shrink-0 flex items-center">
-          <a href="/" class="text-2xl font-bold text-brand-news tracking-tight">
+          <a href="/" class="flex items-center gap-2 text-2xl font-bold text-brand-news tracking-tight">
+            <img src="/logo.svg" alt="Masanawa Logo" class="h-8 w-8" />
             Masanawa
           </a>
         </div>

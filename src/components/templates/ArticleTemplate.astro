@@ -1,8 +1,11 @@
 ---
 import Badge from '../Badge.astro';
 import Button from '../Button.astro';
+import AdUnit from '../AdUnit.astro';
 import { formatDate } from '../../lib/utils';
 import type { ContentItem } from '../../types';
+
+import { marked } from 'marked';
 
 interface Props {
   article: ContentItem;
@@ -11,6 +14,7 @@ interface Props {
 
 const { article, relatedArticles } = Astro.props;
 const publishedAt = article.published_at || new Date().toISOString();
+const contentHtml = article.content ? marked.parse(article.content) : '';
 ---
 
 <div id="reading-progress-container" class="fixed top-0 left-0 w-full h-1 z-[100] bg-transparent">
@@ -30,25 +34,49 @@ const publishedAt = article.published_at || new Date().toISOString();
         <!-- Main Article Content -->
         <div class="lg:col-span-8">
             <article class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-800 overflow-hidden">
-                <div class="h-64 md:h-[450px] bg-gray-200 dark:bg-slate-800 relative group">
-                    {article.image_url ? (
-                        <img src={article.image_url} alt={article.title} class="w-full h-full object-cover" />
-                    ) : (
-                        <div class="absolute inset-0 flex items-center justify-center text-gray-400 dark:text-slate-700 bg-gray-200 dark:bg-slate-800">
-                            <span class="text-6xl opacity-50">📷</span>
+                {/* Layout Logic: Only use Hero Overlay for News (Labarai) */}
+                {(article.category?.toLowerCase() === 'labarai' || !article.category) ? (
+                    <div class="h-64 md:h-[450px] bg-gray-200 dark:bg-slate-800 relative group">
+                        {article.image_url ? (
+                            <img src={article.image_url} width="1200" height="675" alt={article.title} class="w-full h-full object-cover" />
+                        ) : (
+                            <div class="absolute inset-0 flex items-center justify-center text-gray-400 dark:text-slate-700 bg-gray-200 dark:bg-slate-800">
+                                <span class="text-6xl opacity-50">📷</span>
+                            </div>
+                        )}
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                        
+                        <div class="absolute bottom-0 left-0 right-0 p-6 md:p-10">
+                             <div class="mb-4">
+                                <Badge type={article.type} label={article.category || 'General'} />
+                             </div>
+                            <h1 class="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-white drop-shadow-lg leading-tight">
+                                {article.title}
+                            </h1>
                         </div>
-                    )}
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
-                    
-                    <div class="absolute bottom-0 left-0 right-0 p-6 md:p-10">
-                         <div class="mb-4">
-                            <Badge type={article.type} label={article.category || 'General'} />
-                         </div>
-                        <h1 class="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-white drop-shadow-lg leading-tight">
-                            {article.title}
-                        </h1>
                     </div>
-                </div>
+                ) : (
+                    /* Standard Layout for Places, People, etc. */
+                    <div>
+                        <div class="h-56 md:h-[400px] bg-gray-200 dark:bg-slate-800 relative group">
+                            {article.image_url ? (
+                                <img src={article.image_url} width="1200" height="675" alt={article.title} class="w-full h-full object-cover" />
+                            ) : (
+                                <div class="absolute inset-0 flex items-center justify-center text-gray-400 dark:text-slate-700 bg-gray-200 dark:bg-slate-800">
+                                    <span class="text-6xl opacity-50">📷</span>
+                                </div>
+                            )}
+                        </div>
+                        <div class="px-4 md:px-10 pt-6 md:pt-8">
+                             <div class="mb-3 md:mb-4">
+                                <Badge type={article.type} label={article.category || 'General'} />
+                             </div>
+                            <h1 class="text-2xl md:text-4xl lg:text-5xl font-serif font-bold text-gray-900 dark:text-white leading-tight">
+                                {article.title}
+                            </h1>
+                        </div>
+                    </div>
+                )}
                 
                 <div class="p-6 md:p-10">
                     <div class="flex flex-wrap items-center justify-between gap-4 text-sm text-gray-500 dark:text-slate-400 mb-8 border-b border-gray-200 dark:border-slate-800 pb-6">
@@ -76,8 +104,17 @@ const publishedAt = article.published_at || new Date().toISOString();
                         </div>
                     </div>
 
-                    <div class="prose prose-lg max-w-none prose-gray dark:prose-invert prose-headings:font-serif prose-a:text-brand-news hover:prose-a:text-blue-600 dark:hover:prose-a:text-blue-400 leading-relaxed" set:html={article.content} />
+                    <div class="prose prose-lg max-w-none prose-gray dark:prose-invert prose-headings:font-serif prose-a:text-brand-news hover:prose-a:text-blue-600 dark:hover:prose-a:text-blue-400 leading-relaxed" set:html={contentHtml} />
                     
+                    <!-- In-Article Ad (Bottom) -->
+                    <AdUnit slotId="1234567890" format="auto" label="Sponsored Content" />
+                    
+                    {article.source_url && (
+                        <div class="mt-8 text-sm text-gray-500 dark:text-slate-400 italic">
+                            Source: <a href={article.source_url} target="_blank" rel="nofollow noopener" class="underline hover:text-brand-news">Original Article</a>
+                        </div>
+                    )}
+
                     <div class="mt-12 pt-8 border-t border-gray-200 dark:border-slate-800">
                         <Button href="/" variant="ghost" size="md" class="inline-flex items-center">
                             &larr; Back to Home
@@ -89,6 +126,10 @@ const publishedAt = article.published_at || new Date().toISOString();
 
         <!-- Sidebar -->
         <div class="lg:col-span-4 space-y-8">
+            
+            <!-- Sidebar Top Ad -->
+            <AdUnit slotId="0987654321" format="rectangle" className="min-h-[250px]" />
+
             <!-- Author/About Box -->
             <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 p-6">
                 <h3 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-4">About the Author</h3>
@@ -127,6 +168,9 @@ const publishedAt = article.published_at || new Date().toISOString();
                     </div>
                 </div>
             )}
+            
+            <!-- Sidebar Middle Ad -->
+            <AdUnit slotId="1122334455" format="vertical" className="sticky top-24" />
             
             <!-- Newsletter Signup (Mock) -->
             <div class="bg-brand-news rounded-xl shadow-sm p-6 text-white">

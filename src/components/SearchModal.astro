@@ -15,7 +15,7 @@
           type="text" 
           id="search-input"
           class="h-12 w-full border-0 bg-transparent pl-11 pr-10 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-slate-500 focus:ring-0 sm:text-sm" 
-          placeholder="Search articles, people, places..." 
+          placeholder="Binciki labarai, mutane, ko wurare..." 
           role="combobox" 
           aria-expanded="false" 
           aria-controls="search-results"
@@ -36,14 +36,14 @@
       <ul id="search-results" class="max-h-[60vh] scroll-py-3 overflow-y-auto p-3" role="listbox">
         <!-- Results will be injected here via JS -->
         <li class="p-4 text-center text-sm text-gray-500 dark:text-slate-500" id="empty-state">
-            Start typing to search Masanawa...
+            Fara rubutu don bincika Masanawa...
         </li>
       </ul>
       
       <!-- Footer -->
       <div class="bg-gray-50 dark:bg-slate-800/50 px-4 py-3 text-xs text-gray-500 dark:text-slate-500 border-t border-gray-200 dark:border-slate-700 flex justify-between">
-        <span>Type to search</span>
-        <span class="hidden sm:inline">Press <kbd class="font-semibold text-gray-400 dark:text-slate-400">ESC</kbd> to close</span>
+        <span>Rubuta don bincike</span>
+        <span class="hidden sm:inline">Danna <kbd class="font-semibold text-gray-400 dark:text-slate-400">ESC</kbd> don rufewa</span>
       </div>
     </div>
   </div>
@@ -209,7 +209,7 @@
     if (!resultsList) return;
     
     if (results.length === 0) {
-        resultsList.innerHTML = `<li class="p-4 text-center text-sm text-gray-500 dark:text-slate-500">No results found for "${input?.value}"</li>`;
+        resultsList.innerHTML = `<li class="p-4 text-center text-sm text-gray-500 dark:text-slate-500">Ba a sami sakamako don "${input?.value}" ba</li>`;
         return;
     }
 

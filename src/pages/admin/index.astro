@@ -12,27 +12,18 @@ import Button from '../../components/Button.astro';
       </div>
       
       <div class="p-8">
-        <form class="space-y-6" onsubmit="event.preventDefault(); window.location.href='/admin/dashboard';">
+        <form class="space-y-6" id="login-form">
           <div>
             <label for="email" class="block text-sm font-medium text-gray-700 dark:text-slate-300">Email Address</label>
-            <input type="email" id="email" required class="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-900 dark:text-white shadow-sm focus:border-brand-news focus:ring-brand-news sm:text-sm py-3 px-4" />
+            <input type="email" id="email" name="email" required class="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-900 dark:text-white shadow-sm focus:border-brand-news focus:ring-brand-news sm:text-sm py-3 px-4" />
           </div>
 
           <div>
             <label for="password" class="block text-sm font-medium text-gray-700 dark:text-slate-300">Password</label>
-            <input type="password" id="password" required class="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-900 dark:text-white shadow-sm focus:border-brand-news focus:ring-brand-news sm:text-sm py-3 px-4" />
+            <input type="password" id="password" name="password" required class="mt-1 block w-full rounded-md border-gray-300 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-gray-900 dark:text-white shadow-sm focus:border-brand-news focus:ring-brand-news sm:text-sm py-3 px-4" />
           </div>
 
-          <div class="flex items-center justify-between">
-            <div class="flex items-center">
-              <input id="remember-me" type="checkbox" class="h-4 w-4 text-brand-news focus:ring-brand-news border-gray-300 rounded" />
-              <label for="remember-me" class="ml-2 block text-sm text-gray-900 dark:text-slate-400">Remember me</label>
-            </div>
-
-            <div class="text-sm">
-              <a href="#" class="font-medium text-brand-news hover:text-blue-500">Forgot password?</a>
-            </div>
-          </div>
+          <div id="error-message" class="hidden text-red-500 text-sm text-center"></div>
 
           <div>
             <Button type="submit" variant="primary" size="lg" class="w-full shadow-sm">
@@ -41,6 +32,44 @@ import Button from '../../components/Button.astro';
           </div>
         </form>
       </div>
+
+<script>
+  import { supabase } from '../../lib/supabase';
+
+  const form = document.getElementById('login-form') as HTMLFormElement;
+  const errorMessage = document.getElementById('error-message');
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorMessage?.classList.add('hidden');
+    
+    const formData = new FormData(form);
+    const email = formData.get('email') as string;
+    const password = formData.get('password') as string;
+
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) throw error;
+
+      // Set cookies for middleware (basic implementation)
+      if (data.session) {
+        document.cookie = `sb-access-token=${data.session.access_token}; path=/; max-age=${data.session.expires_in}; SameSite=Lax; Secure`;
+        document.cookie = `sb-refresh-token=${data.session.refresh_token}; path=/; max-age=${data.session.expires_in}; SameSite=Lax; Secure`;
+        
+        window.location.href = '/admin/dashboard';
+      }
+    } catch (err: any) {
+      if (errorMessage) {
+        errorMessage.textContent = err.message || 'Login failed';
+        errorMessage.classList.remove('hidden');
+      }
+    }
+  });
+</script>
       <div class="px-8 py-4 bg-gray-50 dark:bg-slate-950 border-t border-gray-100 dark:border-slate-800 text-center">
         <p class="text-xs text-gray-500">Protected by Masanawa Security</p>
       </div>

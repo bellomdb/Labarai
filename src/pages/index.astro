@@ -4,6 +4,7 @@ import CompactArticleCard from '../components/CompactArticleCard.astro';
 import SideArticleCard from '../components/SideArticleCard.astro';
 import ProfileCard from '../components/ProfileCard.astro';
 import Button from '../components/Button.astro';
+import AdUnit from '../components/AdUnit.astro';
 import { people as mockPeople, places as mockPlaces } from '../lib/mockData';
 
 // Fetch articles from Supabase
@@ -29,23 +30,23 @@ try {
     
   featuredArticle = featured;
 
-  // Fetch Top Stories (next 6 for side columns - 3 left, 3 right)
+  // Fetch Top Stories (next 10 for scroll)
   const { data: top } = await supabase
     .from('content_items')
     .select('*, categories(name)')
     .eq('status', 'published')
     .order('created_at', { ascending: false })
-    .range(1, 6);
+    .range(1, 10);
     
   topStories = top || [];
 
-  // Fetch Latest (next 6)
+  // Fetch Latest (next 12)
   const { data: latest } = await supabase
     .from('content_items')
     .select('*, categories(name)')
     .eq('status', 'published')
     .order('created_at', { ascending: false })
-    .range(7, 12);
+    .range(11, 22);
     
   latestArticles = latest || [];
 
@@ -54,7 +55,7 @@ try {
     .from('content_items')
     .select('*')
     .textSearch('category', 'mutane')
-    .limit(6);
+    .limit(10);
 
   if (peopleData && peopleData.length > 0) {
       people = peopleData.map(p => ({
@@ -64,7 +65,7 @@ try {
           imageUrl: p.image_url
       }));
   } else {
-      people = mockPeople.slice(0, 6);
+      people = mockPeople.slice(0, 10);
   }
 
   // Fetch Places
@@ -72,7 +73,7 @@ try {
     .from('content_items')
     .select('*')
     .textSearch('category', 'wurare')
-    .limit(3);
+    .limit(9);
 
   if (placesData && placesData.length > 0) {
       places = placesData.map(p => ({
@@ -84,7 +85,7 @@ try {
           imageUrl: p.image_url
       }));
   } else {
-      places = mockPlaces.slice(0, 3);
+      places = mockPlaces.slice(0, 9);
   }
 
 } catch (error) {
@@ -103,18 +104,65 @@ if (!featuredArticle) {
         author: "Masanawa Team"
     };
 }
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "Masanawa",
+      "url": "https://masanawa.com",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://masanawa.com/search?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    },
+    {
+      "@type": "Organization",
+      "name": "Masanawa",
+      "url": "https://masanawa.com",
+      "logo": "https://masanawa.com/logo.png",
+      "sameAs": [
+        "https://twitter.com/masanawa",
+        "https://facebook.com/masanawa"
+      ]
+    }
+  ]
+};
 ---
 
-<MainLayout title="Masanawa - Cibiyar Bayanai da Labarai a Hausa">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<MainLayout title="Masanawa - Cibiyar Bayanai da Labarai a Hausa" type="website">
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} slot="head" />
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
   <!-- Hero Section -->
-  <section class="mb-16 border-b border-gray-200 dark:border-slate-800 pb-12">
+  <section class="mb-12 sm:mb-16 border-b border-gray-200 dark:border-slate-800 pb-8 sm:pb-12">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
-        <!-- Left Top Stories (3 cols) -->
-        <div class="lg:col-span-3 flex flex-col h-[500px] order-2 lg:order-1">
+        <!-- Mobile Top Stories (Horizontal Scroll) -->
+        <div class="lg:hidden order-2 mt-6">
+            <div class="flex items-center justify-between mb-3 px-1">
+                <h2 class="text-xs font-bold text-gray-900 dark:text-white uppercase tracking-widest">Abubuwan Da Ke Tashe</h2>
+            </div>
+            <div class="flex overflow-x-auto pb-4 space-x-4 snap-x snap-mandatory -mx-4 px-4 custom-scrollbar">
+                {topStories.map((article: any) => (
+                    <div class="snap-center shrink-0 w-[280px]">
+                        <SideArticleCard
+                            title={article.title}
+                            slug={article.slug}
+                            category={article.categories?.name || "General"}
+                            publishedAt={article.published_at}
+                            imageUrl={article.image_url}
+                        />
+                    </div>
+                ))}
+            </div>
+        </div>
+
+        <!-- Left Top Stories (Desktop Only - 3 cols) -->
+        <div class="hidden lg:flex lg:col-span-3 flex-col h-[500px] order-2 lg:order-1">
             <div class="flex items-center justify-between border-b-2 border-gray-900 dark:border-white pb-2 mb-4">
-                <h2 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-widest">Trending</h2>
+                <h2 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-widest">Na Musamman</h2>
             </div>
             <div class="flex-grow flex flex-col gap-4 overflow-y-auto pr-2 custom-scrollbar">
                 {topStories.slice(0, 3).map((article: any) => (
@@ -131,22 +179,22 @@ if (!featuredArticle) {
 
         <!-- Main Lead Story (6 cols) -->
         <div class="lg:col-span-6 order-1 lg:order-2">
-            <article class="relative h-[500px] rounded-xl overflow-hidden group shadow-lg">
+            <article class="relative h-[400px] sm:h-[500px] rounded-xl overflow-hidden group shadow-lg">
                 <a href={`/labarai/${featuredArticle.slug}`} class="block w-full h-full">
                     {featuredArticle.image_url ? (
-                        <img src={featuredArticle.image_url} class="w-full h-full object-cover" />
+                        <img src={featuredArticle.image_url} width="800" height="500" alt={featuredArticle.title} class="w-full h-full object-cover" />
                     ) : (
                         <div class="w-full h-full bg-gray-200 dark:bg-slate-800 flex items-center justify-center text-gray-400 dark:text-slate-600"><span class="text-6xl">📷</span></div>
                     )}
                     <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
-                    <div class="absolute bottom-0 left-0 p-8 w-full">
+                    <div class="absolute bottom-0 left-0 p-6 sm:p-8 w-full">
                         <span class="bg-brand-news text-white px-3 py-1 rounded-sm text-xs font-bold uppercase mb-3 inline-block tracking-wider">
                             {featuredArticle.categories?.name || "Featured"}
                         </span>
-                        <h1 class="text-2xl md:text-3xl lg:text-4xl font-serif font-bold text-white leading-tight mb-4 group-hover:text-brand-news transition">
+                        <h1 class="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-serif font-bold text-white leading-tight mb-3 sm:mb-4 group-hover:text-brand-news transition">
                             {featuredArticle.title}
                         </h1>
-                        <p class="text-gray-300 text-sm md:text-base line-clamp-2 max-w-xl font-light">
+                        <p class="text-gray-300 text-xs sm:text-sm md:text-base line-clamp-2 max-w-xl font-light">
                             {featuredArticle.summary}
                         </p>
                     </div>
@@ -154,10 +202,10 @@ if (!featuredArticle) {
             </article>
         </div>
 
-        <!-- Right Top Stories (3 cols) -->
-        <div class="lg:col-span-3 flex flex-col h-[500px] order-3 lg:order-3">
+        <!-- Right Top Stories (Desktop Only - 3 cols) -->
+        <div class="hidden lg:flex lg:col-span-3 flex-col h-[500px] order-3 lg:order-3">
             <div class="flex items-center justify-between border-b-2 border-gray-900 dark:border-white pb-2 mb-4">
-                <h2 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-widest">Top Headlines</h2>
+                <h2 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-widest">Manyan Labarai</h2>
             </div>
             <div class="flex-grow flex flex-col gap-4 overflow-y-auto pr-2 custom-scrollbar">
                 {topStories.slice(3, 6).map((article: any) => (
@@ -174,14 +222,17 @@ if (!featuredArticle) {
     </div>
   </section>
 
+  <!-- Ad Unit 1 -->
+  <AdUnit slotId="homepage-1" format="horizontal" className="mb-12" />
+
   <!-- Latest News Grid -->
-  <section class="mb-20">
-    <div class="flex items-center justify-between mb-8 border-b border-gray-200 dark:border-slate-800 pb-2">
-      <h2 class="text-2xl font-serif font-bold text-gray-900 dark:text-white">Latest News</h2>
-      <a href="/labarai" class="text-xs font-bold text-brand-news uppercase hover:underline tracking-wider">View All &rarr;</a>
+  <section class="mb-12 sm:mb-20">
+    <div class="flex items-center justify-between mb-6 sm:mb-8 border-b border-gray-200 dark:border-slate-800 pb-2">
+      <h2 class="text-xl sm:text-2xl font-serif font-bold text-gray-900 dark:text-white">Sabbin Labarai</h2>
+      <a href="/labarai" class="text-xs font-bold text-brand-news uppercase hover:underline tracking-wider">Duba Duka &rarr;</a>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
       {latestArticles.map((article: any) => (
         <CompactArticleCard
           title={article.title}
@@ -195,15 +246,33 @@ if (!featuredArticle) {
     </div>
   </section>
 
-  <!-- People Section (Vertical Profiles) -->
-  <section class="mb-20">
-    <div class="flex items-center justify-between mb-8 border-b border-gray-200 dark:border-slate-800 pb-2">
-        <h2 class="text-2xl font-serif font-bold text-gray-900 dark:text-white">Mutane (People)</h2>
-        <a href="/mutane" class="text-xs font-bold text-brand-news uppercase hover:underline tracking-wider">View All &rarr;</a>
+  <!-- Ad Unit 2 -->
+  <AdUnit slotId="homepage-2" format="horizontal" className="mb-12" />
+
+  <!-- People Section (Horizontal on Mobile, 5-col on Desktop) -->
+  <section class="mb-12 sm:mb-20">
+    <div class="flex items-center justify-between mb-6 sm:mb-8 border-b border-gray-200 dark:border-slate-800 pb-2">
+        <h2 class="text-xl sm:text-2xl font-serif font-bold text-gray-900 dark:text-white">Mutane</h2>
+        <a href="/mutane" class="text-xs font-bold text-brand-news uppercase hover:underline tracking-wider">Duba Duka &rarr;</a>
     </div>
     
-    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8">
-        {people.slice(0, 6).map((person) => (
+    <!-- Mobile: Horizontal Scroll -->
+    <div class="flex md:hidden overflow-x-auto pb-4 space-x-4 snap-x snap-mandatory -mx-4 px-4 custom-scrollbar">
+        {people.map((person) => (
+            <div class="snap-center shrink-0 w-28">
+                <ProfileCard 
+                    name={person.name} 
+                    role={person.role} 
+                    slug={person.slug} 
+                    imageUrl={`https://ui-avatars.com/api/?name=${person.name}&background=random`}
+                />
+            </div>
+        ))}
+    </div>
+
+    <!-- Desktop: Grid (5 columns for bigger cards) -->
+    <div class="hidden md:grid md:grid-cols-4 lg:grid-cols-5 gap-8">
+        {people.slice(0, 5).map((person) => (
             <ProfileCard 
                 name={person.name} 
                 role={person.role} 
@@ -214,15 +283,33 @@ if (!featuredArticle) {
     </div>
   </section>
 
-  <!-- Places Section -->
-  <section class="mb-20">
-    <div class="flex items-center justify-between mb-8 border-b border-gray-200 dark:border-slate-800 pb-2">
-        <h2 class="text-2xl font-serif font-bold text-gray-900 dark:text-white">Wurare (Places)</h2>
-        <a href="/wurare" class="text-xs font-bold text-brand-news uppercase hover:underline tracking-wider">View All &rarr;</a>
+  <!-- Places Section (Horizontal on Mobile, 3 rows on Desktop) -->
+  <section class="mb-12 sm:mb-20">
+    <div class="flex items-center justify-between mb-6 sm:mb-8 border-b border-gray-200 dark:border-slate-800 pb-2">
+        <h2 class="text-xl sm:text-2xl font-serif font-bold text-gray-900 dark:text-white">Wurare</h2>
+        <a href="/wurare" class="text-xs font-bold text-brand-news uppercase hover:underline tracking-wider">Duba Duka &rarr;</a>
     </div>
     
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-         {places.slice(0, 3).map((place) => (
+    <!-- Mobile: Horizontal Scroll -->
+    <div class="flex md:hidden overflow-x-auto pb-4 space-x-4 snap-x snap-mandatory -mx-4 px-4 custom-scrollbar">
+         {places.map((place) => (
+            <div class="snap-center shrink-0 w-[280px]">
+                <CompactArticleCard
+                    title={place.title || place.name}
+                    excerpt={place.excerpt || place.description.replace(/<[^>]*>?/gm, '').substring(0, 100) + '...'}
+                    slug={place.slug}
+                    category={place.category || "Landmark"}
+                    publishedAt={place.publishedAt || new Date().toISOString()}
+                    imageUrl={place.imageUrl}
+                    basePath="wurare"
+                />
+            </div>
+         ))}
+    </div>
+
+    <!-- Desktop: Grid (3 rows of 3) -->
+    <div class="hidden md:grid md:grid-cols-3 gap-6">
+         {places.slice(0, 9).map((place) => (
             <CompactArticleCard
                 title={place.title || place.name}
                 excerpt={place.excerpt || place.description.replace(/<[^>]*>?/gm, '').substring(0, 100) + '...'}
@@ -236,11 +323,14 @@ if (!featuredArticle) {
     </div>
   </section>
     
+  <!-- Ad Unit 3 -->
+  <AdUnit slotId="homepage-3" format="horizontal" className="mb-12" />
+
   <!-- Kamus Section (Encyclopedia) -->
-  <section class="mb-20">
-    <div class="flex items-center justify-between mb-8 border-b border-gray-200 dark:border-slate-800 pb-2">
-        <h2 class="text-2xl font-serif font-bold text-gray-900 dark:text-white">Kamus (Encyclopedia)</h2>
-        <a href="/kamus" class="text-xs font-bold text-brand-news uppercase hover:underline tracking-wider">View All &rarr;</a>
+  <section class="mb-12 sm:mb-20">
+    <div class="flex items-center justify-between mb-6 sm:mb-8 border-b border-gray-200 dark:border-slate-800 pb-2">
+        <h2 class="text-xl sm:text-2xl font-serif font-bold text-gray-900 dark:text-white">Kamus</h2>
+        <a href="/kamus" class="text-xs font-bold text-brand-news uppercase hover:underline tracking-wider">Duba Duka &rarr;</a>
     </div>
     
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -249,9 +339,9 @@ if (!featuredArticle) {
                 📚
             </div>
             <div>
-                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Hausa History</h3>
-                <p class="text-gray-600 dark:text-slate-400 text-sm mb-3">Explore the rich history of the Hausa Kingdoms, the Sokoto Caliphate, and the colonial era.</p>
-                <a href="/kamus" class="text-sm font-medium text-brand-news hover:underline">Explore History &rarr;</a>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Tarihin Hausa</h3>
+                <p class="text-gray-600 dark:text-slate-400 text-sm mb-3">Binciki arzikin tarihin Masarautun Hausa, Daular Usmaniyya, da zamanin mulkin mallaka.</p>
+                <a href="/kamus" class="text-sm font-medium text-brand-news hover:underline">Binciki Tarihi &rarr;</a>
             </div>
          </div>
          <div class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 flex items-start space-x-4 hover:shadow-md transition">
@@ -259,9 +349,51 @@ if (!featuredArticle) {
                 🗣️
             </div>
             <div>
-                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Language & Proverbs</h3>
-                <p class="text-gray-600 dark:text-slate-400 text-sm mb-3">Discover the depth of the Hausa language, including Karin Magana (proverbs) and poetry.</p>
-                <a href="/kamus" class="text-sm font-medium text-brand-news hover:underline">Learn Language &rarr;</a>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Harshe da Karin Magana</h3>
+                <p class="text-gray-600 dark:text-slate-400 text-sm mb-3">Gano zurfin harshen Hausa, gami da karin magana da wakoki.</p>
+                <a href="/kamus" class="text-sm font-medium text-brand-news hover:underline">Koyi Harshe &rarr;</a>
+            </div>
+         </div>
+         <!-- Added Row 2 -->
+         <div class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 flex items-start space-x-4 hover:shadow-md transition">
+            <div class="flex-shrink-0 w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center text-purple-600 dark:text-purple-400 text-2xl">
+                🕌
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Al'adu da Gargajiya</h3>
+                <p class="text-gray-600 dark:text-slate-400 text-sm mb-3">Shiga cikin al'adun Hausa, bukukuwa (Sallah, Hawan Daba), da sarautun gargajiya.</p>
+                <a href="/kamus" class="text-sm font-medium text-brand-news hover:underline">Binciki Al'adu &rarr;</a>
+            </div>
+         </div>
+         <div class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 flex items-start space-x-4 hover:shadow-md transition">
+            <div class="flex-shrink-0 w-12 h-12 bg-yellow-100 dark:bg-yellow-900/30 rounded-full flex items-center justify-center text-yellow-600 dark:text-yellow-400 text-2xl">
+                🍲
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Abinci da Girke-girke</h3>
+                <p class="text-gray-600 dark:text-slate-400 text-sm mb-3">Abincin gargajiya na Hausa, girke-girke, da muhimmancinsu ga al'ada.</p>
+                <a href="/kamus" class="text-sm font-medium text-brand-news hover:underline">Gano Abinci &rarr;</a>
+            </div>
+         </div>
+         <!-- Added Row 3 -->
+         <div class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 flex items-start space-x-4 hover:shadow-md transition">
+            <div class="flex-shrink-0 w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center text-red-600 dark:text-red-400 text-2xl">
+                ⚔️
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Yaki da Gwabzawa</h3>
+                <p class="text-gray-600 dark:text-slate-400 text-sm mb-3">Yakin tarihi, dabarun yaki, da sakamakonsu a Kasar Hausa.</p>
+                <a href="/kamus" class="text-sm font-medium text-brand-news hover:underline">Karanta Tarihi &rarr;</a>
+            </div>
+         </div>
+         <div class="bg-white dark:bg-slate-900 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 flex items-start space-x-4 hover:shadow-md transition">
+            <div class="flex-shrink-0 w-12 h-12 bg-indigo-100 dark:bg-indigo-900/30 rounded-full flex items-center justify-center text-indigo-600 dark:text-indigo-400 text-2xl">
+                🏗️
+            </div>
+            <div>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Gine-gine</h3>
+                <p class="text-gray-600 dark:text-slate-400 text-sm mb-3">Dabarun gine-gine na gargajiya, Ganuwa, da sauye-sauyen zamani.</p>
+                <a href="/kamus" class="text-sm font-medium text-brand-news hover:underline">Duba Gine-gine &rarr;</a>
             </div>
          </div>
     </div>

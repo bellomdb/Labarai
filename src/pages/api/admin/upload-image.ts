@@ -1,7 +1,18 @@
 import type { APIRoute } from 'astro';
 import { supabase } from '../../../lib/supabase';
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, cookies }) => {
+    // 1. Security Check
+    const token = cookies.get('sb-access-token')?.value;
+    if (!token) {
+        return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+    }
+
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+    if (authError || !user) {
+        return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+    }
+
     try {
         const formData = await request.formData();
         const file = formData.get('file') as File;
@@ -36,8 +47,11 @@ export const POST: APIRoute = async ({ request }) => {
             });
 
         if (error) {
-            console.error('Upload error:', error);
-            return new Response(JSON.stringify({ error: 'Failed to upload image' }), { status: 500 });
+            console.error('Supabase Storage Error:', error);
+            return new Response(JSON.stringify({
+                error: 'Failed to upload image: ' + error.message,
+                details: error
+            }), { status: 500 });
         }
 
         // Get public URL
