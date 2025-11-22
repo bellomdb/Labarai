@@ -13,7 +13,7 @@ const { data: categories } = await supabase
     <div class="mb-8 flex items-center justify-between">
       <h1 class="text-2xl font-bold text-white">Create New Article</h1>
       <div class="flex space-x-3">
-        <a href="/admin/content" class="px-4 py-2 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800">
+        <a href="/kwata/content" class="px-4 py-2 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800">
           Cancel
         </a>
         <button type="submit" form="create-form" class="px-4 py-2 rounded-md text-sm font-medium bg-brand-news text-white hover:bg-blue-600">
@@ -238,7 +238,7 @@ const { data: categories } = await supabase
       const formData = new FormData();
       formData.append('file', file);
 
-      const res = await fetch('/api/admin/upload-image', {
+      const res = await fetch('/api/kwata/upload-image', {
         method: 'POST',
         body: formData
       });
@@ -306,7 +306,7 @@ const { data: categories } = await supabase
     loadingSpinner?.classList.remove('hidden');
 
     try {
-        const res = await fetch('/api/admin/generate-draft', {
+        const res = await fetch('/api/kwata/generate-draft', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ rawText: text })
@@ -446,7 +446,7 @@ const { data: categories } = await supabase
       if (error) throw error;
 
       alert('Article created successfully!');
-      window.location.href = '/admin/content';
+      window.location.href = '/kwata/content';
     } catch (error) {
       alert('Error creating article: ' + error.message);
     }

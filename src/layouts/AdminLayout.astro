@@ -29,25 +29,25 @@ const { title } = Astro.props;
       </div>
       
       <nav class="flex-1 px-4 py-6 space-y-1">
-        <a href="/admin" class="flex items-center px-2 py-2 text-sm font-medium text-white bg-slate-800 rounded-md group">
+        <a href="/kwata" class="flex items-center px-2 py-2 text-sm font-medium text-white bg-slate-800 rounded-md group">
           Dashboard
         </a>
-        <a href="/admin/content" class="flex items-center px-2 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white rounded-md group">
+        <a href="/kwata/content" class="flex items-center px-2 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white rounded-md group">
           Content
         </a>
-        <a href="/admin/media" class="flex items-center px-2 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white rounded-md group">
+        <a href="/kwata/media" class="flex items-center px-2 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white rounded-md group">
           Media Library
         </a>
-        <a href="/admin/agent" class="flex items-center px-2 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white rounded-md group">
+        <a href="/kwata/agent" class="flex items-center px-2 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white rounded-md group">
           AI Agent
         </a>
-        <a href="/admin/analytics" class="flex items-center px-2 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white rounded-md group">
+        <a href="/kwata/analytics" class="flex items-center px-2 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white rounded-md group">
           Analytics
         </a>
-        <a href="/admin/scheduler" class="flex items-center px-2 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white rounded-md group">
+        <a href="/kwata/scheduler" class="flex items-center px-2 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white rounded-md group">
           Scheduler
         </a>
-        <a href="/admin/settings" class="flex items-center px-2 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white rounded-md group">
+        <a href="/kwata/settings" class="flex items-center px-2 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white rounded-md group">
           Settings
         </a>
       </nav>
@@ -87,7 +87,7 @@ const { title } = Astro.props;
       const pollTasks = async () => {
         try {
           console.log('Checking for scheduled tasks...');
-          const res = await fetch('/api/admin/process-tasks');
+          const res = await fetch('/api/kwata/process-tasks');
           if (res.ok) {
             const data = await res.json();
             if (data.message !== 'No tasks due') {

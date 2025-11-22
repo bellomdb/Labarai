@@ -44,10 +44,10 @@ const stats = [
       <p class="text-slate-400">Welcome back, Admin</p>
     </div>
     <div class="flex space-x-3">
-      <a href="/admin/analytics" class="px-4 py-2 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800">
+      <a href="/kwata/analytics" class="px-4 py-2 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800">
         Download Report
       </a>
-      <a href="/admin/content/new" class="px-4 py-2 rounded-md text-sm font-medium bg-brand-news text-white hover:bg-blue-600">
+      <a href="/kwata/content/new" class="px-4 py-2 rounded-md text-sm font-medium bg-brand-news text-white hover:bg-blue-600">
         New Article
       </a>
     </div>
@@ -98,7 +98,7 @@ const stats = [
   <div class="bg-slate-900 rounded-lg border border-slate-800 overflow-hidden">
     <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between">
         <h3 class="text-lg font-medium text-white">Recent Content</h3>
-        <a href="/admin/content" class="text-sm text-brand-news hover:text-blue-400">View all</a>
+        <a href="/kwata/content" class="text-sm text-brand-news hover:text-blue-400">View all</a>
     </div>
     <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-slate-800">
@@ -135,7 +135,7 @@ const stats = [
                             {new Date(item.created_at).toLocaleDateString()}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                            <a href={`/admin/content/edit/${item.id}`} class="text-brand-news hover:text-blue-400">Edit</a>
+                            <a href={`/kwata/content/edit/${item.id}`} class="text-brand-news hover:text-blue-400">Edit</a>
                         </td>
                     </tr>
                 ))}

@@ -35,7 +35,7 @@ const { data: pendingItems } = await supabase
               <p class="text-slate-400 text-sm line-clamp-3 mb-4">{item.summary}</p>
               
               <div class="flex items-center justify-between pt-4 border-t border-slate-800">
-                <a href={`/admin/content/edit/${item.id}`} class="text-sm text-slate-300 hover:text-white">View Full Content</a>
+                <a href={`/kwata/content/edit/${item.id}`} class="text-sm text-slate-300 hover:text-white">View Full Content</a>
                 <div class="flex space-x-2">
                   <button 
                     data-id={item.id}

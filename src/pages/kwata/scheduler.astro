@@ -119,7 +119,7 @@ const title = "Content Scheduler";
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
                     {task.result_content_id ? (
-                        <a href={`/admin/content/edit/${task.result_content_id}`} class="text-brand-news hover:underline font-medium">View Draft</a>
+                        <a href={`/kwata/content/edit/${task.result_content_id}`} class="text-brand-news hover:underline font-medium">View Draft</a>
                     ) : task.status === 'failed' ? (
                         <div class="flex items-center space-x-2">
                             <span class="text-red-500 truncate max-w-[150px]" title={task.error_message}>{task.error_message}</span>
@@ -165,7 +165,7 @@ const title = "Content Scheduler";
     const targetType = formData.get('targetType');
 
     try {
-        const res = await fetch('/api/admin/schedule-task', {
+        const res = await fetch('/api/kwata/schedule-task', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ url, scheduledFor, autoPublish, targetType })
@@ -187,7 +187,7 @@ const title = "Content Scheduler";
     if (!confirm('Are you sure you want to retry this task?')) return;
     
     try {
-        const res = await fetch('/api/admin/retry-task', {
+        const res = await fetch('/api/kwata/retry-task', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ taskId })

@@ -120,7 +120,7 @@ const images = files?.map(file => ({
     formData.append('file', file);
 
     try {
-      const res = await fetch('/api/admin/upload-image', {
+      const res = await fetch('/api/kwata/upload-image', {
         method: 'POST',
         body: formData
       });

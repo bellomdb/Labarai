@@ -113,7 +113,7 @@ const {
                     const category = match[1];
                     const slug = match[2];
                     
-                    // Exclude known non-article paths if any (e.g., /admin/dashboard)
+                    // Exclude known non-article paths if any (e.g., /kwata/dashboard)
                     if (category !== 'admin' && category !== 'api') {
                         // Use sendBeacon for reliability on page unload, or fetch for immediate
                         // We'll use fetch here for simplicity

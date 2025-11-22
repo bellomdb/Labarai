@@ -60,7 +60,7 @@ import Button from '../../components/Button.astro';
         document.cookie = `sb-access-token=${data.session.access_token}; path=/; max-age=${data.session.expires_in}; SameSite=Lax; Secure`;
         document.cookie = `sb-refresh-token=${data.session.refresh_token}; path=/; max-age=${data.session.expires_in}; SameSite=Lax; Secure`;
         
-        window.location.href = '/admin/dashboard';
+        window.location.href = '/kwata/dashboard';
       }
     } catch (err: any) {
       if (errorMessage) {
