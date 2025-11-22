@@ -1,0 +1,30 @@
+---
+import CompactArticleCard from '../CompactArticleCard.astro';
+import type { Article } from '@/types';
+
+interface Props {
+  latestArticles: Article[];
+}
+
+const { latestArticles } = Astro.props;
+---
+
+<section class="mb-12 sm:mb-20">
+  <div class="flex items-center justify-between mb-6 sm:mb-8 border-b border-gray-200 dark:border-slate-800 pb-2">
+    <h2 class="text-xl sm:text-2xl font-serif font-bold text-gray-900 dark:text-white">Sabbin Labarai</h2>
+    <a href="/labarai" class="text-xs font-bold text-brand-news uppercase hover:underline tracking-wider">Duba Duka &rarr;</a>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+    {latestArticles.map((article) => (
+      <CompactArticleCard
+        title={article.title}
+        excerpt={article.summary}
+        slug={article.slug}
+        category={article.categories?.name || "General"}
+        publishedAt={article.published_at}
+        imageUrl={article.image_url}
+      />
+    ))}
+  </div>
+</section>

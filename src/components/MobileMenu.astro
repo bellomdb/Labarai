@@ -1,0 +1,58 @@
+---
+interface Link {
+  name: string;
+  href: string;
+}
+
+interface Props {
+  links: Link[];
+}
+
+const { links } = Astro.props;
+---
+
+<div class="sm:hidden hidden bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-800" id="mobile-menu">
+  <div class="pt-2 pb-3 space-y-1">
+    {links.map((link) => {
+      const isActive = Astro.url.pathname === link.href || (link.href !== '/' && Astro.url.pathname.startsWith(link.href));
+      return (
+      <a
+        href={link.href}
+        class={`block pl-3 pr-4 py-2 border-l-4 text-base font-medium transition-colors duration-150 ${
+          isActive
+            ? 'border-brand-news text-brand-news bg-blue-50 dark:bg-blue-900/20'
+            : 'border-transparent text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white hover:bg-gray-50 dark:hover:bg-slate-800 hover:border-gray-300'
+        }`}
+        onclick="document.getElementById('mobile-menu').classList.add('hidden')"
+      >
+        {link.name}
+      </a>
+      );
+    })}
+  </div>
+</div>
+
+<script>
+  function setupMobileMenu() {
+    const btn = document.querySelector('button[aria-controls="mobile-menu"]');
+    const menu = document.getElementById('mobile-menu');
+
+    if (btn && menu) {
+        // Remove old listener to avoid duplicates if re-running
+        const newBtn = btn.cloneNode(true);
+        btn.parentNode?.replaceChild(newBtn, btn);
+        
+        newBtn.addEventListener('click', () => {
+            const expanded = newBtn.getAttribute('aria-expanded') === 'true' || false;
+            newBtn.setAttribute('aria-expanded', (!expanded).toString());
+            menu.classList.toggle('hidden');
+        });
+    }
+  }
+
+  // Run on initial load
+  setupMobileMenu();
+
+  // Run on view transitions navigation
+  document.addEventListener('astro:page-load', setupMobileMenu);
+</script>

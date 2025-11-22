@@ -146,6 +146,110 @@ export interface Database {
                     updated_at?: string
                 }
             }
+            ai_tasks: {
+                Row: {
+                    id: string
+                    url: string
+                    status: string | null
+                    target_type: string | null
+                    auto_publish: boolean | null
+                    scheduled_for: string | null
+                    result_content_id: string | null
+                    error_message: string | null
+                    created_at: string
+                    updated_at: string
+                }
+                Insert: {
+                    id?: string
+                    url: string
+                    status?: string | null
+                    target_type?: string | null
+                    auto_publish?: boolean | null
+                    scheduled_for?: string | null
+                    result_content_id?: string | null
+                    error_message?: string | null
+                    created_at?: string
+                    updated_at?: string
+                }
+                Update: {
+                    id?: string
+                    url?: string
+                    status?: string | null
+                    target_type?: string | null
+                    auto_publish?: boolean | null
+                    scheduled_for?: string | null
+                    result_content_id?: string | null
+                    error_message?: string | null
+                    created_at?: string
+                    updated_at?: string
+                }
+            }
+            comments: {
+                Row: {
+                    id: string
+                    content_id: string | null
+                    user_id: string | null
+                    content: string
+                    created_at: string
+                }
+                Insert: {
+                    id?: string
+                    content_id?: string | null
+                    user_id?: string | null
+                    content: string
+                    created_at?: string
+                }
+                Update: {
+                    id?: string
+                    content_id?: string | null
+                    user_id?: string | null
+                    content?: string
+                    created_at?: string
+                }
+            }
+            subscribers: {
+                Row: {
+                    id: string
+                    email: string
+                    status: string | null
+                    created_at: string
+                }
+                Insert: {
+                    id?: string
+                    email: string
+                    status?: string | null
+                    created_at?: string
+                }
+                Update: {
+                    id?: string
+                    email?: string
+                    status?: string | null
+                    created_at?: string
+                }
+            }
+            agent_logs: {
+                Row: {
+                    id: string
+                    action: string
+                    status: string
+                    details: Json | null
+                    timestamp: string
+                }
+                Insert: {
+                    id?: string
+                    action: string
+                    status: string
+                    details?: Json | null
+                    timestamp?: string
+                }
+                Update: {
+                    id?: string
+                    action?: string
+                    status?: string
+                    details?: Json | null
+                    timestamp?: string
+                }
+            }
         }
         Views: {
             [_ in never]: never

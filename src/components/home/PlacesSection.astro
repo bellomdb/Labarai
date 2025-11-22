@@ -1,0 +1,49 @@
+---
+import CompactArticleCard from '../CompactArticleCard.astro';
+import type { Place } from '@/types';
+
+interface Props {
+  places: Place[];
+}
+
+const { places } = Astro.props;
+---
+
+<section class="mb-12 sm:mb-20">
+  <div class="flex items-center justify-between mb-6 sm:mb-8 border-b border-gray-200 dark:border-slate-800 pb-2">
+      <h2 class="text-xl sm:text-2xl font-serif font-bold text-gray-900 dark:text-white">Wurare</h2>
+      <a href="/wurare" class="text-xs font-bold text-brand-news uppercase hover:underline tracking-wider">Duba Duka &rarr;</a>
+  </div>
+  
+  <!-- Mobile: Horizontal Scroll -->
+  <div class="flex md:hidden overflow-x-auto pb-4 space-x-4 snap-x snap-mandatory -mx-4 px-4 custom-scrollbar">
+       {places.map((place) => (
+          <div class="snap-center shrink-0 w-[280px]">
+              <CompactArticleCard
+                  title={place.title || place.name}
+                  excerpt={place.excerpt || place.description.replace(/<[^>]*>?/gm, '').substring(0, 100) + '...'}
+                  slug={place.slug}
+                  category={place.category || "Landmark"}
+                  publishedAt={place.publishedAt || new Date().toISOString()}
+                  imageUrl={place.imageUrl}
+                  basePath="wurare"
+              />
+          </div>
+       ))}
+  </div>
+
+  <!-- Desktop: Grid (3 rows of 3) -->
+  <div class="hidden md:grid md:grid-cols-3 gap-6">
+       {places.slice(0, 9).map((place) => (
+          <CompactArticleCard
+              title={place.title || place.name}
+              excerpt={place.excerpt || place.description.replace(/<[^>]*>?/gm, '').substring(0, 100) + '...'}
+              slug={place.slug}
+              category={place.category || "Landmark"}
+              publishedAt={place.publishedAt || new Date().toISOString()}
+              imageUrl={place.imageUrl}
+              basePath="wurare"
+          />
+       ))}
+  </div>
+</section>
