@@ -1,0 +1,78 @@
+---
+interface Props {
+  title: string;
+  excerpt: string;
+  slug: string;
+  imageUrl?: string;
+  category: string;
+  publishedAt: string;
+  author: string;
+}
+
+const { title, excerpt, slug, imageUrl, category, publishedAt, author } = Astro.props;
+---
+
+<article class="relative grid grid-cols-1 lg:grid-cols-12 gap-8 mb-16 items-center group">
+  <!-- Image Side -->
+  <div class="lg:col-span-8 relative overflow-hidden rounded-2xl shadow-lg aspect-[16/9] lg:aspect-[3/2]">
+    <a href={`/articles/${slug}`} class="block w-full h-full">
+      {imageUrl ? (
+        <img 
+          src={imageUrl} 
+          alt={title} 
+          class="w-full h-full object-cover transform group-hover:scale-105 transition duration-700 ease-out"
+        />
+      ) : (
+        <div class="w-full h-full bg-gray-200 flex items-center justify-center">
+          <span class="text-6xl opacity-20">📷</span>
+        </div>
+      )}
+      <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent lg:hidden"></div>
+    </a>
+  </div>
+
+  <!-- Content Side -->
+  <div class="lg:col-span-4 flex flex-col justify-center relative z-10 -mt-12 lg:mt-0 px-4 lg:px-0">
+    <div class="bg-white lg:bg-transparent p-6 lg:p-0 rounded-xl shadow-xl lg:shadow-none border border-gray-100 lg:border-none">
+      <div class="flex items-center space-x-3 mb-4">
+        <span class="bg-primary text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+          {category}
+        </span>
+        <span class="text-gray-500 text-sm font-medium">
+          {new Date(publishedAt).toLocaleDateString('ha-NG', { year: 'numeric', month: 'long', day: 'numeric' })}
+        </span>
+      </div>
+      
+      <h2 class="text-3xl lg:text-4xl font-serif font-bold text-gray-900 mb-4 leading-tight group-hover:text-primary transition duration-300">
+        <a href={`/articles/${slug}`}>
+          {title}
+        </a>
+      </h2>
+      
+      <p class="text-gray-600 text-lg mb-6 leading-relaxed line-clamp-3 lg:line-clamp-4">
+        {excerpt}
+      </p>
+      
+      <div class="flex items-center justify-between border-t border-gray-100 pt-6">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-xs font-bold text-gray-500">
+            {author.charAt(0)}
+          </div>
+          <span class="text-sm font-medium text-gray-900">{author}</span>
+        </div>
+        <div class="flex items-center space-x-4">
+            <a href={`/articles/${slug}`} class="text-primary font-bold text-sm uppercase tracking-wide hover:underline">
+            Karanta Labari &rarr;
+            </a>
+            <button 
+                class="flex items-center space-x-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1.5 rounded-full transition text-xs font-bold uppercase tracking-wide"
+                onclick={`window.dispatchEvent(new CustomEvent('play-audio', { detail: { title: '${title.replace(/'/g, "\\'")}', audioUrl: '#' } }))`}
+            >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                <span>Listen</span>
+            </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</article>

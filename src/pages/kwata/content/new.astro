@@ -1,0 +1,456 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { supabase } from '../../../lib/supabase';
+
+// Fetch categories for dropdown
+const { data: categories } = await supabase
+  .from('categories')
+  .select('id, name');
+---
+
+<AdminLayout title="Create New Article">
+  <div class="max-w-4xl mx-auto">
+    <div class="mb-8 flex items-center justify-between">
+      <h1 class="text-2xl font-bold text-white">Create New Article</h1>
+      <div class="flex space-x-3">
+        <a href="/kwata/content" class="px-4 py-2 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800">
+          Cancel
+        </a>
+        <button type="submit" form="create-form" class="px-4 py-2 rounded-md text-sm font-medium bg-brand-news text-white hover:bg-blue-600">
+          Create Article
+        </button>
+      </div>
+    </div>
+
+    <div class="mb-8 bg-gradient-to-r from-blue-900/40 to-purple-900/40 border border-blue-800/50 rounded-lg p-6">
+      <h2 class="text-lg font-semibold text-white mb-2 flex items-center">
+        <span class="mr-2">✨</span> Magic AI Draft
+      </h2>
+      <p class="text-slate-400 text-sm mb-4">Paste your raw notes, a press release, or a rough idea below. The AI will generate a structured Hausa article for you.</p>
+      
+      <div class="space-y-4">
+        <textarea 
+          id="raw-text" 
+          rows="4" 
+          class="block w-full rounded-md border-slate-700 bg-slate-800 text-white shadow-sm focus:border-brand-news focus:ring-brand-news sm:text-sm px-3 py-2"
+          placeholder="Paste text here... (e.g., 'Write a news report about the new market opening in Kano next week...')"
+        ></textarea>
+        
+        <button 
+          id="generate-btn"
+          type="button"
+          class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white hidden" id="loading-spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          Generate Draft
+        </button>
+      </div>
+    </div>
+
+    <form id="create-form" class="space-y-6 bg-slate-900 p-6 rounded-lg border border-slate-800">
+      
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <div class="col-span-2">
+          <label for="title" class="block text-sm font-medium text-slate-300">Title</label>
+          <input type="text" name="title" id="title" required
+            class="mt-1 block w-full rounded-md border-slate-700 bg-slate-800 text-white shadow-sm focus:border-brand-news focus:ring-brand-news sm:text-sm px-3 py-2" />
+        </div>
+
+        <div>
+          <label for="slug" class="block text-sm font-medium text-slate-300">Slug (Auto-generated if empty)</label>
+          <input type="text" name="slug" id="slug" placeholder="my-article-slug"
+            class="mt-1 block w-full rounded-md border-slate-700 bg-slate-800 text-white shadow-sm focus:border-brand-news focus:ring-brand-news sm:text-sm px-3 py-2" />
+        </div>
+
+        <div>
+          <label for="category_id" class="block text-sm font-medium text-slate-300">Category</label>
+          <select name="category_id" id="category_id" required
+            class="mt-1 block w-full rounded-md border-slate-700 bg-slate-800 text-white shadow-sm focus:border-brand-news focus:ring-brand-news sm:text-sm px-3 py-2">
+            <option value="">Select a category</option>
+            {categories?.map(cat => (
+              <option value={cat.id}>{cat.name}</option>
+            ))}
+          </select>
+        </div>
+
+        <div class="col-span-2">
+          <label for="summary" class="block text-sm font-medium text-slate-300">Summary</label>
+          <textarea name="summary" id="summary" rows="3"
+            class="mt-1 block w-full rounded-md border-slate-700 bg-slate-800 text-white shadow-sm focus:border-brand-news focus:ring-brand-news sm:text-sm px-3 py-2"></textarea>
+        </div>
+
+        <div class="col-span-2">
+          <label class="block text-sm font-medium text-slate-300 mb-2">Article Image</label>
+          
+          <!-- Image Preview -->
+          <div id="image-preview-container" class="mb-4 hidden">
+            <img id="image-preview" src="" alt="Preview" class="w-full max-w-md h-48 object-cover rounded-lg border border-slate-700" />
+            <button type="button" id="remove-image" class="mt-2 text-sm text-red-400 hover:text-red-300">
+              Remove Image
+            </button>
+          </div>
+
+          <!-- Upload Options -->
+          <div class="space-y-3">
+            <!-- File Upload -->
+            <div>
+              <label for="image-file" class="block text-xs text-slate-400 mb-1">Upload Image File</label>
+              <div class="flex items-center space-x-3">
+                <input 
+                  type="file" 
+                  id="image-file" 
+                  accept="image/*"
+                  class="block w-full text-sm text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-medium file:bg-purple-600 file:text-white hover:file:bg-purple-700 file:cursor-pointer"
+                />
+                <button 
+                  type="button" 
+                  id="upload-btn"
+                  class="px-4 py-2 bg-purple-600 text-white rounded-md text-sm hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  disabled
+                >
+                  Upload
+                </button>
+              </div>
+              <p class="mt-1 text-xs text-slate-500">Max 5MB. Supports JPG, PNG, WebP, GIF</p>
+            </div>
+
+            <!-- Or URL -->
+            <div>
+              <label for="image_url" class="block text-xs text-slate-400 mb-1">Or Enter Image URL</label>
+              <input type="url" name="image_url" id="image_url" placeholder="https://..."
+                class="block w-full rounded-md border-slate-700 bg-slate-800 text-white shadow-sm focus:border-brand-news focus:ring-brand-news sm:text-sm px-3 py-2" />
+            </div>
+          </div>
+        </div>
+
+        <div class="col-span-2">
+          <label for="content" class="block text-sm font-medium text-slate-300 mb-2">Content (Markdown)</label>
+          <textarea name="content" id="content" rows="15" required
+            class="block w-full rounded-md border-slate-700 bg-slate-800 text-white shadow-sm focus:border-brand-news focus:ring-brand-news sm:text-sm px-3 py-2 font-mono"></textarea>
+          <p class="mt-1 text-xs text-slate-500">Use Markdown formatting. **bold**, *italic*, # Heading, - List item</p>
+        </div>
+
+        <div class="col-span-2">
+          <label for="tags" class="block text-sm font-medium text-slate-300">Tags (comma-separated)</label>
+          <input type="text" name="tags" id="tags" placeholder="hausa, kano, news"
+            class="mt-1 block w-full rounded-md border-slate-700 bg-slate-800 text-white shadow-sm focus:border-brand-news focus:ring-brand-news sm:text-sm px-3 py-2" />
+          <p class="mt-1 text-xs text-slate-500">Separate tags with commas</p>
+        </div>
+
+        <div class="col-span-2">
+          <label for="metadata" class="block text-sm font-medium text-slate-300">Metadata (JSON)</label>
+          <textarea name="metadata" id="metadata" rows="4" placeholder='{"birth_date": "1990-01-01", "occupation": "Writer"}'
+            class="mt-1 block w-full rounded-md border-slate-700 bg-slate-800 text-white shadow-sm focus:border-brand-news focus:ring-brand-news sm:text-sm px-3 py-2 font-mono"></textarea>
+          <p class="mt-1 text-xs text-slate-500">For biographies: birth_date, death_date, occupation, notable_achievements. For places: location, coordinates, population, founded_date</p>
+        </div>
+
+        <div>
+          <label for="status" class="block text-sm font-medium text-slate-300">Status</label>
+          <select name="status" id="status" required
+            class="mt-1 block w-full rounded-md border-slate-700 bg-slate-800 text-white shadow-sm focus:border-brand-news focus:ring-brand-news sm:text-sm px-3 py-2">
+            <option value="draft" selected>Draft</option>
+            <option value="pending_review">Pending Review</option>
+            <option value="published">Published</option>
+          </select>
+        </div>
+        
+        <div>
+           <label for="type" class="block text-sm font-medium text-slate-300">Type</label>
+           <select name="type" id="type" required
+            class="mt-1 block w-full rounded-md border-slate-700 bg-slate-800 text-white shadow-sm focus:border-brand-news focus:ring-brand-news sm:text-sm px-3 py-2">
+            <option value="news" selected={Astro.url.searchParams.get('type') === 'news'}>News</option>
+            <option value="biography" selected={Astro.url.searchParams.get('type') === 'biography'}>Biography (People)</option>
+            <option value="place" selected={Astro.url.searchParams.get('type') === 'place'}>Place</option>
+            <option value="reference" selected={Astro.url.searchParams.get('type') === 'reference'}>Reference</option>
+            <option value="howto" selected={Astro.url.searchParams.get('type') === 'howto'}>How-to</option>
+            <option value="analysis" selected={Astro.url.searchParams.get('type') === 'analysis'}>Analysis</option>
+            <option value="history" selected={Astro.url.searchParams.get('type') === 'history'}>History</option>
+            <option value="culture" selected={Astro.url.searchParams.get('type') === 'culture'}>Culture</option>
+          </select>
+        </div>
+      </div>
+    </form>
+  </div>
+</AdminLayout>
+
+<script>
+  import { supabase } from '../../../lib/supabase';
+
+  const form = document.getElementById('create-form');
+  
+  // Simple slug generator
+  function generateSlug(text) {
+    return text.toString().toLowerCase()
+      .replace(/\s+/g, '-')           // Replace spaces with -
+      .replace(/[^\w\-]+/g, '')       // Remove all non-word chars
+      .replace(/\-\-+/g, '-')         // Replace multiple - with single -
+      .replace(/^-+/, '')             // Trim - from start of text
+      .replace(/-+$/, '');            // Trim - from end of text
+  }
+
+  const titleInput = document.getElementById('title');
+  const slugInput = document.getElementById('slug');
+  const summaryInput = document.getElementById('summary');
+  const contentInput = document.getElementById('content');
+  const categorySelect = document.getElementById('category_id');
+  const typeSelect = document.getElementById('type');
+
+  // Image Upload Logic
+  const imageFileInput = document.getElementById('image-file');
+  const imageUrlInput = document.getElementById('image_url');
+  const uploadBtn = document.getElementById('upload-btn');
+  const imagePreview = document.getElementById('image-preview');
+  const imagePreviewContainer = document.getElementById('image-preview-container');
+  const removeImageBtn = document.getElementById('remove-image');
+
+  // Enable upload button when file is selected
+  imageFileInput?.addEventListener('change', (e) => {
+    // @ts-ignore
+    const file = e.target?.files?.[0];
+    if (file) {
+      // @ts-ignore
+      uploadBtn.disabled = false;
+      
+      // Show preview
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        // @ts-ignore
+        imagePreview.src = e.target?.result;
+        imagePreviewContainer?.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  // Upload image
+  uploadBtn?.addEventListener('click', async () => {
+    // @ts-ignore
+    const file = imageFileInput.files?.[0];
+    if (!file) return;
+
+    // @ts-ignore
+    uploadBtn.disabled = true;
+    // @ts-ignore
+    uploadBtn.textContent = 'Uploading...';
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await fetch('/api/kwata/upload-image', {
+        method: 'POST',
+        body: formData
+      });
+
+      if (!res.ok) throw new Error('Upload failed');
+
+      const data = await res.json();
+      
+      // Set the URL in the hidden input
+      // @ts-ignore
+      imageUrlInput.value = data.url;
+      // @ts-ignore
+      imagePreview.src = data.url;
+      
+      alert('Image uploaded successfully!');
+    } catch (e) {
+      console.error(e);
+      alert('Failed to upload image. Please try again.');
+    } finally {
+      // @ts-ignore
+      uploadBtn.textContent = 'Upload';
+    }
+  });
+
+  // Handle manual URL input
+  imageUrlInput?.addEventListener('input', (e) => {
+    // @ts-ignore
+    const url = e.target?.value;
+    if (url) {
+      // @ts-ignore
+      imagePreview.src = url;
+      imagePreviewContainer?.classList.remove('hidden');
+    }
+  });
+
+  // Remove image
+  removeImageBtn?.addEventListener('click', () => {
+    // @ts-ignore
+    imageUrlInput.value = '';
+    // @ts-ignore
+    imagePreview.src = '';
+    // @ts-ignore
+    imageFileInput.value = '';
+    imagePreviewContainer?.classList.add('hidden');
+    // @ts-ignore
+    uploadBtn.disabled = true;
+  });
+
+  // AI Generation Logic
+  const generateBtn = document.getElementById('generate-btn');
+  const rawTextInput = document.getElementById('raw-text');
+  const loadingSpinner = document.getElementById('loading-spinner');
+
+  generateBtn?.addEventListener('click', async () => {
+    // @ts-ignore
+    const text = rawTextInput.value;
+    if (!text || text.length < 10) {
+        alert('Please enter at least 10 characters of text.');
+        return;
+    }
+
+    // Set loading state
+    // @ts-ignore
+    generateBtn.disabled = true;
+    loadingSpinner?.classList.remove('hidden');
+
+    try {
+        const res = await fetch('/api/kwata/generate-draft', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ rawText: text })
+        });
+
+        if (!res.ok) throw new Error('Generation failed');
+
+        const data = await res.json();
+
+        // Populate fields
+        // @ts-ignore
+        if (titleInput) titleInput.value = data.title || '';
+        // @ts-ignore
+        if (slugInput) slugInput.value = data.slug || '';
+        // @ts-ignore
+        if (summaryInput) summaryInput.value = data.summary || '';
+        // @ts-ignore
+        if (contentInput) contentInput.value = data.content || '';
+        
+        // Try to match category
+        if (data.category_id && categorySelect) {
+             // @ts-ignore
+            categorySelect.value = data.category_id;
+        }
+        
+        if (data.type && typeSelect) {
+             // @ts-ignore
+            typeSelect.value = data.type;
+        }
+
+        // Populate tags
+        const tagsInput = document.getElementById('tags');
+        if (data.tags && Array.isArray(data.tags) && tagsInput) {
+             // @ts-ignore
+            tagsInput.value = data.tags.join(', ');
+        }
+
+        // Populate metadata
+        const metadataInput = document.getElementById('metadata');
+        if (data.metadata && metadataInput) {
+             // @ts-ignore
+            metadataInput.value = JSON.stringify(data.metadata, null, 2);
+        }
+
+        // Populate image if AI generated one
+        if (data.image_url && imageUrlInput) {
+             // @ts-ignore
+            imageUrlInput.value = data.image_url;
+             // @ts-ignore
+            imagePreview.src = data.image_url;
+            imagePreviewContainer?.classList.remove('hidden');
+        }
+
+        alert('Draft generated successfully! Please review before publishing.');
+
+    } catch (e) {
+        console.error(e);
+        alert('Error generating draft. Please try again.');
+    } finally {
+        // Reset loading state
+        // @ts-ignore
+        generateBtn.disabled = false;
+        loadingSpinner?.classList.add('hidden');
+    }
+  });
+
+  titleInput?.addEventListener('input', (e) => {
+    // @ts-ignore
+    if (!slugInput.value || slugInput.value === generateSlug(e.target.value.slice(0, -1))) {
+         // @ts-ignore
+        slugInput.value = generateSlug(e.target.value);
+    }
+  });
+  
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target as HTMLFormElement);
+    const newArticle = Object.fromEntries(formData.entries());
+    
+    // @ts-ignore
+    if (!newArticle.slug) {
+         // @ts-ignore
+        newArticle.slug = generateSlug(newArticle.title);
+    }
+
+    // Process tags - convert comma-separated string to array
+    // @ts-ignore
+    if (newArticle.tags && typeof newArticle.tags === 'string') {
+         // @ts-ignore
+        newArticle.tags = newArticle.tags.split(',').map(t => t.trim()).filter(Boolean);
+    } else {
+         // @ts-ignore
+        newArticle.tags = [];
+    }
+
+    // Process metadata - parse JSON string
+    // @ts-ignore
+    if (newArticle.metadata && typeof newArticle.metadata === 'string') {
+        try {
+             // @ts-ignore
+            newArticle.metadata = JSON.parse(newArticle.metadata);
+        } catch (e) {
+            alert('Invalid JSON in metadata field. Please check and try again.');
+            return;
+        }
+    } else {
+         // @ts-ignore
+        newArticle.metadata = {};
+    }
+
+    // Add timestamps
+    // @ts-ignore
+    newArticle.created_at = new Date().toISOString();
+    // @ts-ignore
+    newArticle.updated_at = new Date().toISOString();
+    
+    if (newArticle.status === 'published') {
+         // @ts-ignore
+        newArticle.published_at = new Date().toISOString();
+    }
+
+    try {
+      // Get current user for author_id
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+          // @ts-ignore
+          newArticle.author_id = user.id;
+          // Fetch profile name if possible, otherwise default
+          // @ts-ignore
+          newArticle.author_name = 'Admin User'; 
+      }
+
+      const { error } = await supabase
+        .from('content_items')
+        .insert(newArticle);
+
+      if (error) throw error;
+
+      alert('Article created successfully!');
+      window.location.href = '/kwata/content';
+    } catch (error) {
+      alert('Error creating article: ' + error.message);
+    }
+  });
+</script>

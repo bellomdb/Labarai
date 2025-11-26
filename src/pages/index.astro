@@ -1,0 +1,72 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import AdUnit from '../components/AdUnit.astro';
+import HeroSection from '../components/home/HeroSection.astro';
+import LatestNewsGrid from '../components/home/LatestNewsGrid.astro';
+import PeopleSection from '../components/home/PeopleSection.astro';
+import PlacesSection from '../components/home/PlacesSection.astro';
+import KamusSection from '../components/home/KamusSection.astro';
+import { getHomepageData } from '../lib/data/homepage';
+
+// Set Cache Control for better performance
+Astro.response.headers.set('Cache-Control', 'public, max-age=300, s-maxage=3600');
+
+const { featuredArticle, topStories, latestArticles, people, places } = await getHomepageData();
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "Masanawa",
+      "url": "https://masanawa.com",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://masanawa.com/search?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    },
+    {
+      "@type": "Organization",
+      "name": "Masanawa",
+      "url": "https://masanawa.com",
+      "logo": "https://masanawa.com/logo.png",
+      "sameAs": [
+        "https://twitter.com/masanawa",
+        "https://facebook.com/masanawa"
+      ]
+    }
+  ]
+};
+---
+
+<MainLayout title="Masanawa - Cibiyar Bayanai da Labarai a Hausa" type="website">
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} slot="head" />
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    
+    <!-- Hero Section -->
+    {featuredArticle && <HeroSection featuredArticle={featuredArticle} topStories={topStories} />}
+
+    <!-- Ad Unit 1 -->
+    <AdUnit slotId="homepage-1" format="horizontal" className="mb-12" />
+
+    <!-- Latest News Grid -->
+    <LatestNewsGrid latestArticles={latestArticles} />
+
+    <!-- Ad Unit 2 -->
+    <AdUnit slotId="homepage-2" format="horizontal" className="mb-12" />
+
+    <!-- People Section -->
+    <PeopleSection people={people} />
+
+    <!-- Places Section -->
+    <PlacesSection places={places} />
+    
+    <!-- Ad Unit 3 -->
+    <AdUnit slotId="homepage-3" format="horizontal" className="mb-12" />
+
+    <!-- Kamus Section -->
+    <KamusSection />
+
+  </div>
+</MainLayout>

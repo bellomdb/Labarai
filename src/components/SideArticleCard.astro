@@ -1,0 +1,56 @@
+---
+import { formatDate } from '../lib/utils';
+
+interface Props {
+  title: string;
+  slug: string;
+  imageUrl?: string;
+  category: string;
+  publishedAt: string;
+  basePath?: string;
+}
+
+const { title, slug, imageUrl, category, publishedAt, basePath = 'labarai' } = Astro.props;
+---
+
+<article class="flex gap-4 group items-start">
+  <!-- Image (Left) -->
+  <!-- Image (Left) -->
+  <a href={`/${basePath}/${slug}`} class="w-20 h-20 md:w-24 md:h-24 flex-shrink-0 relative overflow-hidden rounded-md bg-gray-200 dark:bg-slate-800">
+    {imageUrl ? (
+      <img 
+        src={imageUrl} 
+        alt={title} 
+        loading="lazy"
+        decoding="async"
+        fetchpriority="low"
+        class="w-full h-full object-cover transform group-hover:scale-105 transition duration-500"
+      />
+    ) : (
+      <div class="w-full h-full flex items-center justify-center text-gray-400 dark:text-slate-600">
+        <span class="text-xl">📰</span>
+      </div>
+    )}
+  </a>
+
+  <!-- Content (Right) -->
+  <div class="flex-grow flex flex-col justify-between min-h-[5rem] py-1">
+    <div>
+      <div class="flex items-center space-x-2 mb-1">
+        <span class="text-[10px] font-bold text-brand-news uppercase tracking-wide">{category}</span>
+      </div>
+      
+      <h3 class="text-sm font-serif font-bold text-gray-900 dark:text-white leading-tight line-clamp-3 group-hover:text-brand-news transition">
+        <a href={`/${basePath}/${slug}`}>
+          {title}
+        </a>
+      </h3>
+    </div>
+    
+    <div class="mt-auto">
+        <span class="text-[10px] text-gray-500 dark:text-slate-500">
+          {formatDate(publishedAt)}
+        </span>
+    </div>
+  </div>
+</article>

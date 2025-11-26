@@ -1,0 +1,166 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { supabase } from '../../../lib/supabase';
+
+// Fetch latest agent logs
+const { data: logs } = await supabase
+  .from('agent_logs')
+  .select('*')
+  .order('timestamp', { ascending: false })
+  .limit(20);
+---
+
+<AdminLayout title="Agent Controls">
+  <div class="space-y-6">
+    <div class="md:flex md:items-center md:justify-between">
+      <div class="min-w-0 flex-1">
+        <h2 class="text-2xl font-bold leading-7 text-white sm:truncate sm:text-3xl sm:tracking-tight">
+          Agent Controls
+        </h2>
+        <p class="mt-2 text-sm text-slate-400">Manage the AI content generation agent.</p>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="bg-slate-900 shadow sm:rounded-lg border border-slate-800">
+      <div class="px-4 py-5 sm:p-6">
+        <h3 class="text-base font-semibold leading-6 text-white">Manual Trigger</h3>
+        <div class="mt-2 max-w-xl text-sm text-slate-400">
+          <p>Force the agent to run a content generation cycle immediately. This will bypass the schedule.</p>
+        </div>
+        <div class="mt-5">
+          <button type="button" id="trigger-agent-btn" class="inline-flex items-center rounded-md bg-brand-news px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+            Run Agent Cycle Now
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Configuration (Placeholder) -->
+    <div class="bg-slate-900 shadow sm:rounded-lg border border-slate-800">
+      <div class="px-4 py-5 sm:p-6">
+        <h3 class="text-base font-semibold leading-6 text-white">Configuration</h3>
+        <form class="mt-5 space-y-6">
+          <div>
+            <label for="model" class="block text-sm font-medium leading-6 text-white">Model (Display Only)</label>
+            <select id="model" name="model" disabled class="mt-2 block w-full rounded-md border-0 bg-slate-800 py-1.5 text-slate-400 shadow-sm ring-1 ring-inset ring-slate-700 sm:text-sm sm:leading-6 opacity-60">
+              <option selected>Gemini 2.5 Flash (Active)</option>
+              <option>Gemini 2.0 Flash</option>
+              <option>Gemini 1.5 Pro</option>
+            </select>
+            <p class="mt-1 text-xs text-slate-500">Model is configured in the API route. This is for display only.</p>
+          </div>
+          
+          <div>
+            <label for="prompt" class="block text-sm font-medium leading-6 text-white">System Instruction Override</label>
+            <div class="mt-2">
+              <textarea id="prompt" name="prompt" rows="3" class="block w-full rounded-md border-0 bg-slate-800 py-1.5 text-white shadow-sm ring-1 ring-inset ring-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:ring-brand-news sm:text-sm sm:leading-6"></textarea>
+            </div>
+          </div>
+          
+          <button type="button" class="rounded-md bg-slate-700 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-600">Save Configuration</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Logs -->
+    <div class="bg-slate-900 shadow sm:rounded-lg border border-slate-800">
+      <div class="px-4 py-5 sm:p-6">
+        <h3 class="text-base font-semibold leading-6 text-white mb-4">Recent Logs</h3>
+        <div class="flow-root">
+          <ul role="list" class="-mb-8">
+            {logs?.map((log, logIdx) => (
+              <li>
+                <div class="relative pb-8">
+                  {logIdx !== logs.length - 1 ? (
+                    <span class="absolute left-4 top-4 -ml-px h-full w-0.5 bg-slate-800" aria-hidden="true"></span>
+                  ) : null}
+                  <div class="relative flex space-x-3">
+                    <div>
+                      <span class={`h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-slate-900 ${
+                        log.status === 'success' ? 'bg-green-500' : log.status === 'failure' ? 'bg-red-500' : 'bg-blue-500'
+                      }`}>
+                        <svg class="h-5 w-5 text-white" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                          <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm.75-11.25a.75.75 0 00-1.5 0v2.5h-2.5a.75.75 0 000 1.5h2.5v2.5a.75.75 0 001.5 0v-2.5h2.5a.75.75 0 000-1.5h-2.5v-2.5z" clip-rule="evenodd" />
+                        </svg>
+                      </span>
+                    </div>
+                    <div class="flex min-w-0 flex-1 justify-between space-x-4 pt-1.5">
+                      <div>
+                        <p class="text-sm text-slate-300">{log.action} <span class="text-slate-500">{log.details?.message}</span></p>
+                      </div>
+                      <div class="whitespace-nowrap text-right text-sm text-slate-500">
+                        <time datetime={log.timestamp}>{new Date(log.timestamp).toLocaleTimeString()}</time>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  import { supabase } from '../../../lib/supabase';
+
+  const triggerBtn = document.getElementById('trigger-agent-btn') as HTMLButtonElement;
+  const statusDiv = document.createElement('div');
+  statusDiv.className = 'mt-4 p-4 rounded-md hidden';
+  triggerBtn.closest('.px-4')?.appendChild(statusDiv);
+
+  triggerBtn?.addEventListener('click', async () => {
+    const originalText = triggerBtn.innerHTML;
+    triggerBtn.disabled = true;
+    triggerBtn.innerHTML = `
+      <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+      </svg>
+      Processing Cycle...
+    `;
+    
+    // Reset status
+    statusDiv.className = 'mt-4 p-4 rounded-md hidden';
+    statusDiv.innerHTML = '';
+
+    try {
+      const response = await fetch('/api/agent/cycle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ manual: true }),
+      });
+      
+      const data = await response.json();
+      
+      statusDiv.classList.remove('hidden');
+      if (!response.ok) {
+        throw new Error(data.details || data.error || 'Failed to trigger agent');
+      }
+
+      statusDiv.classList.add('bg-green-900', 'text-green-200');
+      statusDiv.innerHTML = `
+        <p class="font-bold">Success!</p>
+        <p>Generated: <strong>${data.data.topic}</strong> (${data.data.category})</p>
+        <p class="text-sm mt-1">Article ID: ${data.data.article.id}</p>
+      `;
+      
+      // Refresh logs after a delay
+      setTimeout(() => window.location.reload(), 3000);
+
+    } catch (e: any) {
+      statusDiv.classList.remove('hidden');
+      statusDiv.classList.add('bg-red-900', 'text-red-200');
+      statusDiv.innerHTML = `
+        <p class="font-bold">Error</p>
+        <p>${e.message}</p>
+      `;
+    } finally {
+      triggerBtn.disabled = false;
+      triggerBtn.innerHTML = originalText;
+    }
+  });
+</script>

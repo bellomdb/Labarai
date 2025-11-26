@@ -1,0 +1,53 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+---
+
+<MainLayout title="404 - Page Not Found">
+    <div class="min-h-[70vh] flex items-center justify-center px-4">
+        <div class="text-center max-w-2xl mx-auto">
+            <div class="mb-8 relative inline-block">
+                <span class="text-9xl font-bold text-gray-200 dark:text-slate-800 select-none">404</span>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <span class="text-6xl">🤔</span>
+                </div>
+            </div>
+            
+            <h1 class="text-3xl md:text-4xl font-serif font-bold text-gray-900 dark:text-white mb-4">
+                Af! Wannan shafin ya ɓata.
+            </h1>
+            <p class="text-lg text-gray-600 dark:text-slate-400 mb-8">
+                Ba mu sami shafin da kuke nema ba. Mai yiwuwa an cire shi, an canza masa suna, ko kuma bai taɓa wanzuwa ba.
+            </p>
+
+            <!-- Search Trigger -->
+            <div class="max-w-md mx-auto mb-10">
+                <button 
+                    onclick="window.dispatchEvent(new CustomEvent('open-search'))"
+                    class="w-full flex items-center px-4 py-3 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-xl text-gray-500 dark:text-slate-400 hover:border-brand-news transition group shadow-sm"
+                >
+                    <svg class="w-5 h-5 mr-3 text-gray-400 group-hover:text-brand-news" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <span>Bincika Masanawa...</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                <a href="/labarai" class="p-4 bg-gray-50 dark:bg-slate-800 rounded-xl hover:bg-brand-news hover:text-white transition group">
+                    <span class="block text-2xl mb-2">📰</span>
+                    <span class="font-bold">Labarai</span>
+                </a>
+                <a href="/mutane" class="p-4 bg-gray-50 dark:bg-slate-800 rounded-xl hover:bg-brand-news hover:text-white transition group">
+                    <span class="block text-2xl mb-2">👥</span>
+                    <span class="font-bold">Mutane</span>
+                </a>
+                <a href="/wurare" class="p-4 bg-gray-50 dark:bg-slate-800 rounded-xl hover:bg-brand-news hover:text-white transition group">
+                    <span class="block text-2xl mb-2">🏙️</span>
+                    <span class="font-bold">Wurare</span>
+                </a>
+                <a href="/" class="p-4 bg-gray-50 dark:bg-slate-800 rounded-xl hover:bg-brand-news hover:text-white transition group">
+                    <span class="block text-2xl mb-2">🏠</span>
+                    <span class="font-bold">Gida</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</MainLayout>

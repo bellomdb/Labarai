@@ -1,0 +1,122 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import ProfileCard from '../../components/ProfileCard.astro';
+import CompactArticleCard from '../../components/CompactArticleCard.astro';
+import Button from '../../components/Button.astro';
+import { people as mockPeople, places as mockPlaces } from '../../lib/mockData';
+import { supabase } from '../../lib/supabase';
+
+// Fetch People (Mutane)
+let people = [];
+const { data: peopleData } = await supabase
+    .from('content_items')
+    .select('*')
+    .textSearch('category', 'mutane')
+    .order('created_at', { ascending: false })
+    .limit(4);
+
+if (peopleData && peopleData.length > 0) {
+    people = peopleData.map(p => ({
+        name: p.title,
+        role: p.metadata?.role || 'Notable Figure',
+        slug: p.slug,
+        imageUrl: p.image_url
+    }));
+} else {
+    people = mockPeople.slice(0, 4);
+}
+
+// Fetch Places (Wurare)
+let places = [];
+const { data: placesData } = await supabase
+    .from('content_items')
+    .select('*')
+    .textSearch('category', 'wurare')
+    .order('created_at', { ascending: false })
+    .limit(3);
+
+if (placesData && placesData.length > 0) {
+    places = placesData.map(p => ({
+        title: p.title,
+        excerpt: p.summary || p.content.replace(/<[^>]*>?/gm, '').substring(0, 100) + '...',
+        slug: p.slug,
+        imageUrl: p.image_url,
+        publishedAt: p.published_at || p.created_at
+    }));
+} else {
+    places = mockPlaces;
+}
+
+---
+
+<MainLayout title="Kamus (Encyclopedia) - Masanawa">
+  <div class="relative bg-slate-900 py-24 px-4 sm:px-6 lg:px-8 overflow-hidden mb-12">
+    <div class="absolute inset-0">
+      <img class="w-full h-full object-cover opacity-30" src="https://images.unsplash.com/photo-1590075865003-e48277aa558d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80" alt="Library Background">
+      <div class="absolute inset-0 bg-gradient-to-r from-slate-900 via-slate-900/80 to-transparent"></div>
+    </div>
+    <div class="relative max-w-7xl mx-auto text-center">
+      <h1 class="text-4xl font-serif font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl mb-6">
+        Masanawa Kamus
+      </h1>
+      <p class="mt-6 text-xl text-slate-300 max-w-3xl mx-auto">
+        The definitive encyclopedia of Hausa history, culture, people, and places. Preserving our heritage for future generations.
+      </p>
+      <div class="mt-10 max-w-sm mx-auto sm:max-w-none sm:flex sm:justify-center">
+        <div class="space-y-4 sm:space-y-0 sm:mx-auto sm:inline-grid sm:grid-cols-2 sm:gap-5">
+          <Button href="#people" variant="secondary" size="lg" class="w-full sm:w-auto shadow-sm">
+            Explore People
+          </Button>
+          <Button href="#places" variant="primary" size="lg" class="w-full sm:w-auto shadow-sm">
+            Explore Places
+          </Button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <!-- People Section -->
+    <section id="people" class="mb-20 scroll-mt-24">
+        <div class="flex items-center justify-between mb-8 border-b border-gray-200 dark:border-slate-800 pb-4">
+            <h2 class="text-3xl font-serif font-bold text-gray-900 dark:text-white">Notable Figures (Mutane)</h2>
+            <a href="/mutane" class="text-brand-news font-medium hover:underline">View All &rarr;</a>
+        </div>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {people.slice(0, 4).map((person) => (
+                <ProfileCard
+                    name={person.name}
+                    role={person.role}
+                    imageUrl={`https://ui-avatars.com/api/?name=${person.name}&background=random`}
+                    slug={person.slug}
+                />
+            ))}
+        </div>
+    </section>
+
+    <!-- Places Section -->
+    <section id="places" class="mb-20 scroll-mt-24">
+        <div class="flex items-center justify-between mb-8 border-b border-gray-200 dark:border-slate-800 pb-4">
+            <h2 class="text-3xl font-serif font-bold text-gray-900 dark:text-white">Historic Landmarks (Wurare)</h2>
+            <a href="/wurare" class="text-brand-news font-medium hover:underline">View All &rarr;</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {places.map((place) => (
+                <CompactArticleCard
+                    title={place.title || place.name}
+                    excerpt={place.excerpt || place.description?.replace(/<[^>]*>?/gm, '').substring(0, 100) + '...'}
+                    slug={place.slug}
+                    category="Landmark"
+                    publishedAt={place.publishedAt || new Date().toISOString()}
+                    imageUrl={place.imageUrl}
+                    basePath="wurare"
+                />
+            ))}
+        </div>
+    </section>
+
+  </div>
+</MainLayout>

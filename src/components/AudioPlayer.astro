@@ -1,0 +1,140 @@
+---
+---
+
+<audio id="global-audio" preload="none"></audio>
+
+<div id="audio-player" class="fixed bottom-0 left-0 right-0 bg-slate-900 border-t border-slate-800 shadow-2xl transform translate-y-full transition-transform duration-300 z-50" transition:persist>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+    
+    <!-- Track Info -->
+    <div class="flex items-center w-1/3 overflow-hidden">
+      <div class="w-10 h-10 bg-slate-800 rounded-md flex-shrink-0 flex items-center justify-center mr-3 border border-slate-700">
+        <span class="text-lg">🎧</span>
+      </div>
+      <div class="min-w-0">
+        <h4 id="player-title" class="text-sm font-bold text-white truncate">Select an article to listen</h4>
+        <p id="player-author" class="text-xs text-slate-400 truncate">Masanawa AI Narrator</p>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="flex flex-col items-center w-1/3">
+      <div class="flex items-center space-x-4">
+        <button class="text-slate-400 hover:text-white transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.333 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z"></path></svg>
+        </button>
+        <button id="play-pause-btn" class="bg-brand-news text-white rounded-full p-2 hover:bg-blue-600 transition shadow-md ring-2 ring-brand-news/20">
+          <svg id="play-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <svg id="pause-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        </button>
+        <button class="text-slate-400 hover:text-white transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.933 12.8a1 1 0 000-1.6L6.6 7.2A1 1 0 005 8v8a1 1 0 001.6.8l5.333-4zM19.933 12.8a1 1 0 000-1.6l-5.333-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.333-4z"></path></svg>
+        </button>
+      </div>
+      <!-- Progress Bar -->
+      <div class="w-full max-w-xs mt-1 flex items-center space-x-2 text-[10px] text-slate-500">
+        <span id="current-time">0:00</span>
+        <div id="progress-container" class="flex-grow h-1 bg-slate-700 rounded-full overflow-hidden cursor-pointer">
+            <div id="progress-bar" class="h-full bg-brand-news w-0 transition-all duration-100"></div>
+        </div>
+        <span id="duration">--:--</span>
+      </div>
+    </div>
+
+    <!-- Close / Volume -->
+    <div class="flex items-center justify-end w-1/3 space-x-4">
+        <button id="close-player" class="text-slate-400 hover:text-red-400 transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const player = document.getElementById('audio-player');
+  const audio = document.getElementById('global-audio') as HTMLAudioElement;
+  const playPauseBtn = document.getElementById('play-pause-btn');
+  const playIcon = document.getElementById('play-icon');
+  const pauseIcon = document.getElementById('pause-icon');
+  const closeBtn = document.getElementById('close-player');
+  const titleEl = document.getElementById('player-title');
+  const progressBar = document.getElementById('progress-bar');
+  const progressContainer = document.getElementById('progress-container');
+  const currentTimeEl = document.getElementById('current-time');
+  const durationEl = document.getElementById('duration');
+
+  let isPlaying = false;
+
+  // Listen for 'play-audio' event from other components
+  window.addEventListener('play-audio', (e: any) => {
+    const { title, audioUrl } = e.detail;
+    
+    if (titleEl) titleEl.textContent = title;
+    
+    // Show player
+    player?.classList.remove('translate-y-full');
+    
+    if (audioUrl && audioUrl !== '#') {
+        audio.src = audioUrl;
+        audio.play().then(() => {
+            isPlaying = true;
+            updatePlayButton();
+        }).catch(err => console.error("Audio play error:", err));
+    } else {
+        // Simulate playback for demo
+        isPlaying = true;
+        updatePlayButton();
+    }
+  });
+
+  playPauseBtn?.addEventListener('click', () => {
+    if (audio.src) {
+        if (audio.paused) {
+            audio.play();
+            isPlaying = true;
+        } else {
+            audio.pause();
+            isPlaying = false;
+        }
+        updatePlayButton();
+    }
+  });
+
+  closeBtn?.addEventListener('click', () => {
+    player?.classList.add('translate-y-full');
+    audio.pause();
+    isPlaying = false;
+    updatePlayButton();
+  });
+
+  audio.addEventListener('timeupdate', () => {
+    if (audio.duration) {
+        const percent = (audio.currentTime / audio.duration) * 100;
+        if (progressBar) progressBar.style.width = `${percent}%`;
+        if (currentTimeEl) currentTimeEl.textContent = formatTime(audio.currentTime);
+        if (durationEl) durationEl.textContent = formatTime(audio.duration);
+    }
+  });
+
+  audio.addEventListener('ended', () => {
+    isPlaying = false;
+    updatePlayButton();
+    if (progressBar) progressBar.style.width = '0%';
+  });
+
+  function updatePlayButton() {
+    if (isPlaying) {
+        playIcon?.classList.add('hidden');
+        pauseIcon?.classList.remove('hidden');
+    } else {
+        playIcon?.classList.remove('hidden');
+        pauseIcon?.classList.add('hidden');
+    }
+  }
+
+  function formatTime(seconds: number) {
+    const min = Math.floor(seconds / 60);
+    const sec = Math.floor(seconds % 60);
+    return `${min}:${sec < 10 ? '0' : ''}${sec}`;
+  }
+</script>

@@ -1,0 +1,208 @@
+---
+import Badge from '../Badge.astro';
+import Button from '../Button.astro';
+import AdUnit from '../AdUnit.astro';
+import { formatDate } from '../../lib/utils';
+import type { ContentItem } from '../../types';
+
+import { marked } from 'marked';
+
+interface Props {
+  article: ContentItem;
+  relatedArticles: any[];
+}
+
+const { article, relatedArticles } = Astro.props;
+const publishedAt = article.published_at || new Date().toISOString();
+const contentHtml = article.content ? marked.parse(article.content) : '';
+---
+
+<div id="reading-progress-container" class="fixed top-0 left-0 w-full h-1 z-[100] bg-transparent">
+    <div id="reading-progress-bar" class="h-full bg-brand-news w-0 transition-all duration-150 ease-out"></div>
+</div>
+
+<div class="max-w-7xl mx-auto mt-8 px-4 sm:px-6 lg:px-8">
+    <nav class="flex items-center text-sm text-gray-500 dark:text-slate-400 mb-6">
+        <a href="/" class="hover:text-brand-news">Home</a>
+        <span class="mx-2">/</span>
+        <a href={`/${article.category?.toLowerCase() || 'labarai'}`} class="hover:text-brand-news">{article.category || 'Labarai'}</a>
+        <span class="mx-2">/</span>
+        <span class="text-gray-900 dark:text-white font-medium truncate">{article.title}</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Main Article Content -->
+        <div class="lg:col-span-8">
+            <article class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-800 overflow-hidden">
+                {/* Layout Logic: Only use Hero Overlay for News (Labarai) */}
+                {(article.category?.toLowerCase() === 'labarai' || !article.category) ? (
+                    <div class="h-64 md:h-[450px] bg-gray-200 dark:bg-slate-800 relative group">
+                        {article.image_url ? (
+                            <img src={article.image_url} width="1200" height="675" alt={article.title} class="w-full h-full object-cover" />
+                        ) : (
+                            <div class="absolute inset-0 flex items-center justify-center text-gray-400 dark:text-slate-700 bg-gray-200 dark:bg-slate-800">
+                                <span class="text-6xl opacity-50">📷</span>
+                            </div>
+                        )}
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                        
+                        <div class="absolute bottom-0 left-0 right-0 p-6 md:p-10">
+                             <div class="mb-4">
+                                <Badge type={article.type} label={article.category || 'General'} />
+                             </div>
+                            <h1 class="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-white drop-shadow-lg leading-tight">
+                                {article.title}
+                            </h1>
+                        </div>
+                    </div>
+                ) : (
+                    /* Standard Layout for Places, People, etc. */
+                    <div>
+                        <div class="h-56 md:h-[400px] bg-gray-200 dark:bg-slate-800 relative group">
+                            {article.image_url ? (
+                                <img src={article.image_url} width="1200" height="675" alt={article.title} class="w-full h-full object-cover" />
+                            ) : (
+                                <div class="absolute inset-0 flex items-center justify-center text-gray-400 dark:text-slate-700 bg-gray-200 dark:bg-slate-800">
+                                    <span class="text-6xl opacity-50">📷</span>
+                                </div>
+                            )}
+                        </div>
+                        <div class="px-4 md:px-10 pt-6 md:pt-8">
+                             <div class="mb-3 md:mb-4">
+                                <Badge type={article.type} label={article.category || 'General'} />
+                             </div>
+                            <h1 class="text-2xl md:text-4xl lg:text-5xl font-serif font-bold text-gray-900 dark:text-white leading-tight">
+                                {article.title}
+                            </h1>
+                        </div>
+                    </div>
+                )}
+                
+                <div class="p-6 md:p-10">
+                    <div class="flex flex-wrap items-center justify-between gap-4 text-sm text-gray-500 dark:text-slate-400 mb-8 border-b border-gray-200 dark:border-slate-800 pb-6">
+                        <div class="flex items-center space-x-4">
+                            <span class="flex items-center">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                {formatDate(publishedAt)}
+                            </span>
+                            <span class="flex items-center">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                {article.views || 0} views
+                            </span>
+                        </div>
+                        
+                        <div class="flex items-center space-x-2">
+                            {article.audio_url && (
+                                <button 
+                                    class="flex items-center text-brand-news hover:text-brand-news/80 transition-colors mr-4"
+                                    onclick={`window.dispatchEvent(new CustomEvent('play-audio', { detail: { title: '${article.title.replace(/'/g, "\\'")}', audioUrl: '${article.audio_url}' } }))`}
+                                >
+                                    <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    Listen
+                                </button>
+                            )}
+                        </div>
+                    </div>
+
+                    <div class="prose prose-lg max-w-none prose-gray dark:prose-invert prose-headings:font-serif prose-a:text-brand-news hover:prose-a:text-blue-600 dark:hover:prose-a:text-blue-400 leading-relaxed" set:html={contentHtml} />
+                    
+                    <!-- In-Article Ad (Bottom) -->
+                    <AdUnit slotId="1234567890" format="auto" label="Sponsored Content" />
+                    
+                    {article.source_url && (
+                        <div class="mt-8 text-sm text-gray-500 dark:text-slate-400 italic">
+                            Source: <a href={article.source_url} target="_blank" rel="nofollow noopener" class="underline hover:text-brand-news">Original Article</a>
+                        </div>
+                    )}
+
+                    <div class="mt-12 pt-8 border-t border-gray-200 dark:border-slate-800">
+                        <Button href="/" variant="ghost" size="md" class="inline-flex items-center">
+                            &larr; Back to Home
+                        </Button>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="lg:col-span-4 space-y-8">
+            
+            <!-- Sidebar Top Ad -->
+            <AdUnit slotId="0987654321" format="rectangle" className="min-h-[250px]" />
+
+            <!-- Author/About Box -->
+            <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 p-6">
+                <h3 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-4">About the Author</h3>
+                <div class="flex items-center space-x-4">
+                    <div class="h-12 w-12 rounded-full bg-brand-news flex items-center justify-center text-white font-bold text-xl">
+                        M
+                    </div>
+                    <div>
+                        <p class="font-bold text-gray-900 dark:text-white">Masanawa Team</p>
+                        <p class="text-xs text-gray-500 dark:text-slate-400">Preserving Hausa Heritage</p>
+                    </div>
+                </div>
+                <p class="mt-4 text-sm text-gray-600 dark:text-slate-400">
+                    Our dedicated team of researchers and AI models working to bring you the best content.
+                </p>
+            </div>
+
+            <!-- Related News -->
+            {relatedArticles.length > 0 && (
+                <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 p-6">
+                    <h3 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-4">Related News</h3>
+                    <div class="space-y-4">
+                        {relatedArticles.map((item, index) => (
+                            <>
+                                <div class="group">
+                                    <span class="text-xs text-brand-news font-bold">{item.category}</span>
+                                    <h4 class="font-bold text-gray-900 dark:text-white group-hover:text-brand-news transition">
+                                        <a href={`/${item.category?.toLowerCase() || 'labarai'}/${item.slug}`}>{item.title}</a>
+                                    </h4>
+                                </div>
+                                {index < relatedArticles.length - 1 && (
+                                    <div class="border-t border-gray-100 dark:border-slate-800 my-2"></div>
+                                )}
+                            </>
+                        ))}
+                    </div>
+                </div>
+            )}
+            
+            <!-- Sidebar Middle Ad -->
+            <AdUnit slotId="1122334455" format="vertical" className="sticky top-24" />
+            
+            <!-- Newsletter Signup (Mock) -->
+            <div class="bg-brand-news rounded-xl shadow-sm p-6 text-white">
+                <h3 class="font-bold text-lg mb-2">Subscribe to Masanawa</h3>
+                <p class="text-blue-100 text-sm mb-4">Get the latest stories delivered to your inbox.</p>
+                <input type="email" placeholder="Your email address" class="w-full px-4 py-2 rounded-lg text-gray-900 text-sm mb-2 focus:outline-none" />
+                <button class="w-full bg-white text-brand-news font-bold py-2 rounded-lg text-sm hover:bg-blue-50 transition">Subscribe</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const progressBar = document.getElementById('reading-progress-bar');
+    
+    function updateProgress() {
+        if (!progressBar) return;
+        
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        
+        if (scrollHeight <= 0) {
+            progressBar.style.width = '0%';
+            return;
+        }
+        
+        const scrollPercent = (scrollTop / scrollHeight) * 100;
+        progressBar.style.width = `${Math.min(100, Math.max(0, scrollPercent))}%`;
+    }
+    
+    window.addEventListener('scroll', updateProgress);
+    window.addEventListener('resize', updateProgress);
+    // Initial call
+    updateProgress();
+</script>

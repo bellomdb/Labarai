@@ -1,0 +1,116 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import CompactArticleCard from '../../components/CompactArticleCard.astro';
+import { supabase } from '../../lib/supabase';
+import { places as mockPlaces } from '../../lib/mockData';
+import type { Article } from '../../types';
+
+const page = parseInt(Astro.url.searchParams.get('page') || '1');
+const limit = 12;
+const start = (page - 1) * limit;
+const end = start + limit - 1;
+
+let places: any[] = [];
+let totalCount = 0;
+
+// Fetch Places from Supabase
+const { count } = await supabase
+    .from('content_items')
+    .select('*, categories!inner(name)', { count: 'exact', head: true })
+    .eq('categories.name', 'Wurare')
+    .eq('status', 'published');
+
+totalCount = count || 0;
+
+const { data: placesData } = await supabase
+    .from('content_items')
+    .select('*, categories!inner(name)')
+    .eq('categories.name', 'Wurare')
+    .eq('status', 'published')
+    .order('created_at', { ascending: false })
+    .range(start, end);
+
+if (placesData && placesData.length > 0) {
+    places = (placesData as Article[]).map(p => ({
+        title: p.title,
+        excerpt: p.summary || p.content.replace(/<[^>]*>?/gm, '').substring(0, 100) + '...',
+        slug: p.slug,
+        category: p.metadata?.location || 'Place',
+        publishedAt: p.published_at || p.created_at,
+        imageUrl: p.image_url,
+        location: p.metadata?.location
+    }));
+} else if (page === 1) {
+    places = mockPlaces;
+}
+
+const totalPages = Math.ceil(totalCount / limit);
+const hasNext = page < totalPages;
+const hasPrev = page > 1;
+---
+
+<MainLayout title="Wurare (Places) - Masanawa">
+  <!-- Hero Section -->
+  <div class="relative bg-slate-900 py-20 px-4 sm:px-6 lg:px-8 mb-12 overflow-hidden">
+    <div class="absolute inset-0">
+        <img src="https://images.unsplash.com/photo-1590075865003-e48277aa558d?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80" alt="Places Background" class="w-full h-full object-cover opacity-30">
+        <div class="absolute inset-0 bg-gradient-to-b from-slate-900/50 via-slate-900/80 to-slate-900"></div>
+    </div>
+    <div class="relative max-w-7xl mx-auto text-center">
+        <h1 class="text-4xl md:text-5xl font-serif font-bold text-white mb-4">Wurare</h1>
+        <p class="text-xl text-slate-300 max-w-2xl mx-auto">
+            Binciki wuraren tarihi, tsoffin birane, da abubuwan al'ajabi na Kasar Hausa.
+        </p>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+    <!-- Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+         {places.map((place) => (
+            <div class="flex flex-col h-full">
+                <CompactArticleCard
+                    title={place.title}
+                    excerpt={place.excerpt}
+                    slug={place.slug}
+                    category={place.location || "Landmark"}
+                    publishedAt={place.publishedAt}
+                    imageUrl={place.imageUrl}
+                    basePath="wurare"
+                />
+            </div>
+         ))}
+    </div>
+
+    <!-- Pagination -->
+    {(hasPrev || hasNext) && (
+        <div class="flex justify-center mt-12 space-x-4">
+            {hasPrev ? (
+                <a href={`/wurare?page=${page - 1}`} class="px-4 py-2 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-lg text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700 transition">
+                    &larr; Baya
+                </a>
+            ) : (
+                <span class="px-4 py-2 border border-transparent text-gray-400 dark:text-slate-600 cursor-not-allowed">&larr; Baya</span>
+            )}
+            
+            <span class="px-4 py-2 text-gray-600 dark:text-slate-400">
+                Shafi na {page} cikin {totalPages || 1}
+            </span>
+
+            {hasNext ? (
+                <a href={`/wurare?page=${page + 1}`} class="px-4 py-2 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-lg text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700 transition">
+                    Gaba &rarr;
+                </a>
+            ) : (
+                <span class="px-4 py-2 border border-transparent text-gray-400 dark:text-slate-600 cursor-not-allowed">Gaba &rarr;</span>
+            )}
+        </div>
+    )}
+    
+    {places.length === 0 && (
+        <div class="text-center py-20">
+            <p class="text-gray-500 dark:text-slate-400 text-lg">Ba a sami wurare ba tukuna. Dawo anjima!</p>
+        </div>
+    )}
+  </div>
+</MainLayout>

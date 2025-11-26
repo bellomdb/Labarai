@@ -1,0 +1,385 @@
+
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import { supabase } from '../../../lib/supabase';
+
+// Pagination & Filtering
+const page = parseInt(Astro.url.searchParams.get('page') || '1');
+const typeFilter = Astro.url.searchParams.get('type');
+const limit = 20;
+const start = (page - 1) * limit;
+const end = start + limit - 1;
+
+// Build query
+let query = supabase
+  .from('content_items')
+  .select('*, categories(name, slug)', { count: 'exact' })
+  .order('created_at', { ascending: false })
+  .range(start, end);
+
+if (typeFilter) {
+  query = query.eq('type', typeFilter);
+}
+
+const { data: contentItems, count } = await query;
+
+const totalPages = count ? Math.ceil(count / limit) : 1;
+const hasPrev = page > 1;
+const hasNext = page < totalPages;
+---
+
+<AdminLayout title="Content Management">
+  <div class="space-y-6">
+    <!-- Header -->
+    <div class="md:flex md:items-center md:justify-between">
+      <div class="min-w-0 flex-1">
+        <h2 class="text-2xl font-bold leading-7 text-white sm:truncate sm:text-3xl sm:tracking-tight">
+          {typeFilter ? `${typeFilter.charAt(0).toUpperCase() + typeFilter.slice(1)} Management` : 'Content Management'}
+        </h2>
+        <p class="mt-2 text-sm text-slate-400">
+          {typeFilter ? `Manage your ${typeFilter} articles.` : 'Manage all your articles, drafts, and published content.'}
+        </p>
+      </div>
+      <div class="mt-4 flex md:ml-4 md:mt-0">
+        <a href={`/kwata/content/new${typeFilter ? `?type=${typeFilter}` : ''}`} class="inline-flex items-center rounded-md bg-brand-news px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-600">
+          <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          New {typeFilter ? typeFilter.charAt(0).toUpperCase() + typeFilter.slice(1) : 'Article'}
+        </a>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-slate-900 shadow sm:rounded-lg border border-slate-800">
+      <div class="px-4 py-5 sm:p-6">
+        <div class="flex flex-wrap gap-3">
+          <button data-filter="all" class="filter-btn active px-4 py-2 rounded-md text-sm font-semibold bg-brand-news text-white">
+            All
+          </button>
+          <button data-filter="published" class="filter-btn px-4 py-2 rounded-md text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">
+            Published
+          </button>
+          <button data-filter="draft" class="filter-btn px-4 py-2 rounded-md text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">
+            Drafts
+          </button>
+          <button data-filter="pending_review" class="filter-btn px-4 py-2 rounded-md text-sm font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">
+            Pending Review
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bulk Operations Toolbar -->
+    <div id="bulk-toolbar" class="hidden bg-slate-900 shadow sm:rounded-lg border border-slate-800 p-4">
+      <div class="flex items-center justify-between">
+        <span class="text-sm text-slate-300">
+          <span id="selected-count">0</span> items selected
+        </span>
+        <div class="flex space-x-3">
+          <button id="bulk-publish" class="px-4 py-2 bg-green-600 text-white rounded-md text-sm hover:bg-green-700">
+            Publish
+          </button>
+          <button id="bulk-draft" class="px-4 py-2 bg-yellow-600 text-white rounded-md text-sm hover:bg-yellow-700">
+            Unpublish
+          </button>
+          <button id="bulk-archive" class="px-4 py-2 bg-slate-600 text-white rounded-md text-sm hover:bg-slate-700">
+            Archive
+          </button>
+          <button id="bulk-delete" class="px-4 py-2 bg-red-600 text-white rounded-md text-sm hover:bg-red-700">
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Table -->
+    <div class="bg-slate-900 shadow sm:rounded-lg border border-slate-800">
+      <div class="px-4 py-5 sm:p-6">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-800">
+            <thead>
+              <tr>
+                <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-white">
+                  <input type="checkbox" id="select-all" class="rounded border-slate-700 bg-slate-800 text-brand-news focus:ring-brand-news" />
+                </th>
+                <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-white sm:pl-0">Title</th>
+                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-white">Category</th>
+                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-white">Status</th>
+                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-white">Type</th>
+                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-white">Created</th>
+                <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-0">
+                  <span class="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800" id="content-table-body">
+              {contentItems?.map((item) => (
+                <tr class="content-row" data-status={item.status} data-id={item.id}>
+                  <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm">
+                    <input type="checkbox" class="item-checkbox rounded border-slate-700 bg-slate-800 text-brand-news focus:ring-brand-news" data-id={item.id} />
+                  </td>
+                  <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm sm:pl-0">
+                    <div class="flex items-center">
+                      <div>
+                        <div class="font-medium text-white">{item.title}</div>
+                        <div class="text-slate-400 truncate max-w-md">{item.summary}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-slate-300">
+                    {item.categories?.name || 'Uncategorized'}
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm">
+                    <span class={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${
+                      item.status === 'published' ? 'bg-green-400/10 text-green-400 ring-1 ring-inset ring-green-400/20' :
+                      item.status === 'draft' ? 'bg-yellow-400/10 text-yellow-400 ring-1 ring-inset ring-yellow-400/20' :
+                      item.status === 'archived' ? 'bg-slate-400/10 text-slate-400 ring-1 ring-inset ring-slate-400/20' :
+                      'bg-blue-400/10 text-blue-400 ring-1 ring-inset ring-blue-400/20'
+                    }`}>
+                      {item.status}
+                    </span>
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-slate-300 capitalize">
+                    {item.type}
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-slate-400">
+                    {new Date(item.created_at).toLocaleDateString()}
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-right">
+                    <div class="flex justify-end space-x-2">
+                      <a href={`/kwata/content/edit/${item.id}`} class="text-brand-news hover:text-blue-400">Edit</a>
+                      
+                      {item.status !== 'published' && (
+                        <button data-id={item.id} class="publish-btn text-green-400 hover:text-green-300">Publish</button>
+                      )}
+                      
+                      {item.status === 'published' && (
+                        <button data-id={item.id} class="unpublish-btn text-yellow-400 hover:text-yellow-300">Unpublish</button>
+                      )}
+
+                      {item.status !== 'archived' && (
+                        <button data-id={item.id} class="archive-btn text-slate-400 hover:text-slate-300">Archive</button>
+                      )}
+                      
+                      <button data-id={item.id} class="delete-btn text-red-400 hover:text-red-300">Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!contentItems || contentItems.length === 0 && (
+            <div class="text-center py-12">
+              <svg class="mx-auto h-12 w-12 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <h3 class="mt-2 text-sm font-semibold text-white">No content</h3>
+              <p class="mt-1 text-sm text-slate-400">Get started by creating a new article.</p>
+              <div class="mt-6">
+                <a href="/kwata/content/new" class="inline-flex items-center rounded-md bg-brand-news px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-600">
+                  <svg class="-ml-0.5 mr-1.5 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                  </svg>
+                  New Article
+                </a>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination Controls -->
+    <div class="flex items-center justify-between border-t border-slate-800 bg-slate-900 px-4 py-3 sm:px-6 rounded-b-lg">
+      <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+        <div>
+          <p class="text-sm text-slate-400">
+            Showing <span class="font-medium text-white">{start + 1}</span> to <span class="font-medium text-white">{Math.min(end + 1, count || 0)}</span> of <span class="font-medium text-white">{count}</span> results
+          </p>
+        </div>
+        <div>
+          <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
+            <a href={hasPrev ? `?page=${page - 1}${typeFilter ? `&type=${typeFilter}` : ''}` : '#'} class={`relative inline-flex items-center rounded-l-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-slate-700 hover:bg-slate-800 focus:z-20 focus:outline-offset-0 ${!hasPrev ? 'pointer-events-none opacity-50' : ''}`}>
+              <span class="sr-only">Previous</span>
+              <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 01-.02 1.06L8.832 10l3.938 3.71a.75.75 0 11-1.04 1.08l-4.5-4.25a.75.75 0 010-1.08l4.5-4.25a.75.75 0 011.06.02z" clip-rule="evenodd" />
+              </svg>
+            </a>
+            
+            {/* Simple Page Indicator */}
+            <span class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-white ring-1 ring-inset ring-slate-700 focus:outline-offset-0">
+              Page {page} of {totalPages}
+            </span>
+
+            <a href={hasNext ? `?page=${page + 1}${typeFilter ? `&type=${typeFilter}` : ''}` : '#'} class={`relative inline-flex items-center rounded-r-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-slate-700 hover:bg-slate-800 focus:z-20 focus:outline-offset-0 ${!hasNext ? 'pointer-events-none opacity-50' : ''}`}>
+              <span class="sr-only">Next</span>
+              <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z" clip-rule="evenodd" />
+              </svg>
+            </a>
+          </nav>
+        </div>
+      </div>
+      <!-- Mobile Pagination -->
+      <div class="flex flex-1 justify-between sm:hidden">
+        <a href={hasPrev ? `?page=${page - 1}${typeFilter ? `&type=${typeFilter}` : ''}` : '#'} class={`relative inline-flex items-center rounded-md border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-700 ${!hasPrev ? 'pointer-events-none opacity-50' : ''}`}>Previous</a>
+        <a href={hasNext ? `?page=${page + 1}${typeFilter ? `&type=${typeFilter}` : ''}` : '#'} class={`relative inline-flex items-center rounded-md border border-slate-700 bg-slate-800 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-700 ${!hasNext ? 'pointer-events-none opacity-50' : ''}`}>Next</a>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  import { supabase } from '../../../lib/supabase';
+
+  // Filter functionality
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const contentRows = document.querySelectorAll('.content-row');
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const filter = btn.getAttribute('data-filter');
+      
+      // Update active state
+      filterBtns.forEach(b => {
+        b.classList.remove('active', 'bg-brand-news', 'text-white');
+        b.classList.add('bg-slate-800', 'text-slate-300');
+      });
+      btn.classList.add('active', 'bg-brand-news', 'text-white');
+      btn.classList.remove('bg-slate-800', 'text-slate-300');
+
+      // Filter rows
+      contentRows.forEach(row => {
+        const status = row.getAttribute('data-status');
+        if (filter === 'all' || status === filter) {
+          row.style.display = '';
+        } else {
+          row.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  // Helper for status updates
+  async function updateStatus(id: string, status: string) {
+    const { error } = await supabase
+      .from('content_items')
+      .update({ 
+        status,
+        published_at: status === 'published' ? new Date().toISOString() : null
+      })
+      .eq('id', id);
+
+    if (error) {
+      alert(`Error updating status: ${error.message}`);
+    } else {
+      window.location.reload();
+    }
+  }
+
+  // Row Actions
+  document.querySelectorAll('.publish-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      // @ts-ignore
+      if (confirm('Publish this article?')) updateStatus(e.target.dataset.id, 'published');
+    });
+  });
+
+  document.querySelectorAll('.unpublish-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      // @ts-ignore
+      if (confirm('Unpublish this article?')) updateStatus(e.target.dataset.id, 'draft');
+    });
+  });
+
+  document.querySelectorAll('.archive-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      // @ts-ignore
+      if (confirm('Archive this article? It will be hidden from the site.')) updateStatus(e.target.dataset.id, 'archived');
+    });
+  });
+
+  document.querySelectorAll('.delete-btn').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      if (!confirm('Are you sure you want to PERMANENTLY delete this? This cannot be undone.')) return;
+      // @ts-ignore
+      const { error } = await supabase.from('content_items').delete().eq('id', e.target.dataset.id);
+      if (error) alert(error.message);
+      else window.location.reload();
+    });
+  });
+
+  // Bulk Operations
+  const selectAllCheckbox = document.getElementById('select-all');
+  const itemCheckboxes = document.querySelectorAll('.item-checkbox');
+  const bulkToolbar = document.getElementById('bulk-toolbar');
+  const selectedCountSpan = document.getElementById('selected-count');
+  const bulkPublishBtn = document.getElementById('bulk-publish');
+  const bulkDraftBtn = document.getElementById('bulk-draft');
+  const bulkArchiveBtn = document.getElementById('bulk-archive'); // New bulk archive button
+  const bulkDeleteBtn = document.getElementById('bulk-delete');
+
+  function updateBulkToolbar() {
+    const selected = Array.from(itemCheckboxes).filter(cb => cb.checked);
+    if (selected.length > 0) {
+      bulkToolbar?.classList.remove('hidden');
+      // @ts-ignore
+      selectedCountSpan.textContent = selected.length;
+    } else {
+      bulkToolbar?.classList.add('hidden');
+    }
+  }
+
+  selectAllCheckbox?.addEventListener('change', (e) => {
+    // @ts-ignore
+    const checked = e.target?.checked;
+    itemCheckboxes.forEach(cb => {
+      // @ts-ignore
+      cb.checked = checked;
+    });
+    updateBulkToolbar();
+  });
+
+  itemCheckboxes.forEach(cb => {
+    cb.addEventListener('change', updateBulkToolbar);
+  });
+
+  const getSelectedIds = () => Array.from(document.querySelectorAll('.item-checkbox:checked')).map((cb: any) => cb.dataset.id);
+
+  bulkPublishBtn?.addEventListener('click', async () => {
+    const ids = getSelectedIds();
+    if (ids.length && confirm(`Publish ${ids.length} items?`)) {
+      const { error } = await supabase.from('content_items').update({ status: 'published', published_at: new Date().toISOString() }).in('id', ids);
+      if (!error) window.location.reload();
+      else alert('Error: ' + error.message);
+    }
+  });
+
+  bulkDraftBtn?.addEventListener('click', async () => {
+    const ids = getSelectedIds();
+    if (ids.length && confirm(`Unpublish ${ids.length} items?`)) {
+      const { error } = await supabase.from('content_items').update({ status: 'draft', published_at: null }).in('id', ids);
+      if (!error) window.location.reload();
+      else alert('Error: ' + error.message);
+    }
+  });
+
+  bulkArchiveBtn?.addEventListener('click', async () => {
+    const ids = getSelectedIds();
+    if (ids.length && confirm(`Archive ${ids.length} items?`)) {
+      const { error } = await supabase.from('content_items').update({ status: 'archived' }).in('id', ids);
+      if (!error) window.location.reload();
+      else alert('Error: ' + error.message);
+    }
+  });
+
+  bulkDeleteBtn?.addEventListener('click', async () => {
+    const ids = getSelectedIds();
+    if (ids.length && confirm(`PERMANENTLY DELETE ${ids.length} items?`)) {
+      const { error } = await supabase.from('content_items').delete().in('id', ids);
+      if (!error) window.location.reload();
+      else alert('Error: ' + error.message);
+    }
+  });
+</script>

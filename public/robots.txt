@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://masanawa.com/sitemap-index.xml

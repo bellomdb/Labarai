@@ -1,0 +1,210 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { supabase } from '../../lib/supabase';
+
+// Fetch existing tasks
+const { data: tasks } = await supabase
+  .from('ai_tasks')
+  .select('*')
+  .order('created_at', { ascending: false })
+  .limit(50);
+
+const title = "Content Scheduler";
+---
+
+<AdminLayout title={title}>
+  <div class="mb-8">
+    <h1 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">AI Content Scheduler</h1>
+    <p class="text-gray-600 dark:text-gray-400">Schedule URLs to be processed by AI at specific times to avoid rate limits.</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Schedule Form -->
+    <div class="lg:col-span-1">
+      <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm p-6 border border-gray-200 dark:border-slate-700">
+        <h2 class="text-lg font-bold mb-4 text-gray-900 dark:text-white">Schedule New Task</h2>
+        <form id="scheduleForm" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Article URL</label>
+            <input 
+              type="url" 
+              name="url" 
+              required
+              placeholder="https://grokipedia.com/..."
+              class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-news"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Content Type</label>
+            <select 
+              name="targetType" 
+              class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-news"
+            >
+              <option value="auto">Auto-detect (AI Decides)</option>
+              <option value="news">News (Labarai)</option>
+              <option value="biography">Biography (Mutane)</option>
+              <option value="place">Place (Wurare)</option>
+            </select>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Schedule For</label>
+            <input 
+              type="datetime-local" 
+              name="scheduledFor" 
+              required
+              class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-900 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-news"
+            />
+            <p class="text-xs text-gray-500 mt-1">Leave empty to process immediately (subject to queue).</p>
+          </div>
+
+          <div class="flex items-center">
+            <input 
+              type="checkbox" 
+              id="autoPublish" 
+              name="autoPublish" 
+              class="w-4 h-4 text-brand-news border-gray-300 rounded focus:ring-brand-news bg-white dark:bg-slate-900 dark:border-slate-600"
+            />
+            <label for="autoPublish" class="ml-2 block text-sm text-gray-700 dark:text-gray-300">
+              Auto-publish when complete
+            </label>
+          </div>
+
+          <button 
+            type="submit"
+            class="w-full bg-brand-news text-white font-bold py-2 px-4 rounded-lg hover:bg-brand-news/90 transition flex items-center justify-center"
+          >
+            <span>Schedule Task</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Task List -->
+    <div class="lg:col-span-2">
+      <div class="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-gray-200 dark:border-slate-700 overflow-hidden">
+        <div class="p-4 border-b border-gray-200 dark:border-slate-700 flex justify-between items-center">
+            <h2 class="text-lg font-bold text-gray-900 dark:text-white">Task Queue</h2>
+            <button id="refreshBtn" class="text-sm text-brand-news hover:underline">Refresh List</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-gray-50 dark:bg-slate-900/50 text-gray-500 dark:text-gray-400 uppercase font-bold text-xs">
+              <tr>
+                <th class="px-6 py-3">Status</th>
+                <th class="px-6 py-3">URL</th>
+                <th class="px-6 py-3">Scheduled For</th>
+                <th class="px-6 py-3">Result</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 dark:divide-slate-700">
+              {tasks && tasks.map((task) => (
+                <tr class="hover:bg-gray-50 dark:hover:bg-slate-700/50">
+                  <td class="px-6 py-4">
+                    <span class={`px-2 py-1 rounded-full text-xs font-bold uppercase ${
+                      task.status === 'completed' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' :
+                      task.status === 'processing' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400' :
+                      task.status === 'failed' ? 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400' :
+                      'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400'
+                    }`}>
+                      {task.status}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 max-w-xs truncate" title={task.url}>
+                    <a href={task.url} target="_blank" class="text-blue-600 hover:underline">{task.url}</a>
+                  </td>
+                  <td class="px-6 py-4 text-gray-500 dark:text-gray-400">
+                    {new Date(task.scheduled_for).toLocaleString()}
+                  </td>
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                    {task.result_content_id ? (
+                        <a href={`/kwata/content/edit/${task.result_content_id}`} class="text-brand-news hover:underline font-medium">View Draft</a>
+                    ) : task.status === 'failed' ? (
+                        <div class="flex items-center space-x-2">
+                            <span class="text-red-500 truncate max-w-[150px]" title={task.error_message}>{task.error_message}</span>
+                            <button 
+                                onclick={`retryTask('${task.id}')`}
+                                class="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 font-medium text-xs underline"
+                            >
+                                Retry
+                            </button>
+                        </div>
+                    ) : (
+                        <span>-</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {(!tasks || tasks.length === 0) && (
+                <tr>
+                    <td colspan="4" class="px-6 py-8 text-center text-gray-500">No tasks scheduled.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+
+
+
+
+<script is:inline>
+  const form = document.getElementById('scheduleForm');
+  
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(form);
+    const url = formData.get('url');
+    const scheduledFor = formData.get('scheduledFor');
+    const autoPublish = formData.get('autoPublish') === 'on';
+    const targetType = formData.get('targetType');
+
+    try {
+        const res = await fetch('/api/kwata/schedule-task', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url, scheduledFor, autoPublish, targetType })
+        });
+
+        if (res.ok) {
+            alert('Task scheduled successfully!');
+            window.location.reload();
+        } else {
+            const data = await res.json();
+            alert('Error: ' + data.error);
+        }
+    } catch (err) {
+        alert('Failed to schedule task');
+    }
+  });
+
+  async function retryTask(taskId) {
+    if (!confirm('Are you sure you want to retry this task?')) return;
+    
+    try {
+        const res = await fetch('/api/kwata/retry-task', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ taskId })
+        });
+        
+        if (res.ok) {
+            window.location.reload();
+        } else {
+            alert('Failed to retry task');
+        }
+    } catch (err) {
+        alert('Error retrying task');
+    }
+  }
+
+  document.getElementById('refreshBtn')?.addEventListener('click', () => {
+      window.location.reload();
+  });
+</script>
+

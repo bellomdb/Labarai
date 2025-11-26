@@ -1,0 +1,55 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import Button from '../components/Button.astro';
+---
+
+<MainLayout title="Game da Masanawa">
+  <div class="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-800 overflow-hidden">
+      <div class="relative h-64 sm:h-80">
+        <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80" alt="Open Book" class="w-full h-full object-cover" />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex items-end">
+            <div class="p-8">
+                <h1 class="text-4xl font-serif font-bold text-white mb-2">Game da Masanawa</h1>
+                <p class="text-gray-300 text-lg">Kiyaye Tarihi, Inganta Makoma.</p>
+            </div>
+        </div>
+      </div>
+      
+      <div class="p-8 sm:p-12 prose prose-lg dark:prose-invert max-w-none">
+        <p class="lead text-xl text-gray-600 dark:text-gray-400 mb-8">
+          Masanawa wani dandamali ne na musamman da aka sadaukar don kiyayewa, haɓakawa, da ciyar da ilimi da al'adun Hausa gaba.
+        </p>
+        <p>
+          "Masanawa" na nufin "Masu Ilimi" ko "Masana" a Hausa. Manufarmu ita ce gina gida na dijital ga miliyoyin masu jin harshen Hausa a duk duniya, inda arzikin tarihinmu zai haɗu da fasahar zamani.
+        </p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 my-12 not-prose">
+            <div class="bg-blue-50 dark:bg-blue-900/20 p-6 rounded-xl border border-blue-100 dark:border-blue-800">
+                <h3 class="text-xl font-bold text-brand-news mb-3">Hangen Nesamu</h3>
+                <p class="text-gray-700 dark:text-gray-300">
+                    Muna hangen duniyar da ingantaccen ilimi da nishaɗi a cikin harshen Hausa zai kasance a sauƙaƙe ga kowa. Daga tatsuniyoyi zuwa kimiyyar zamani, muna kawo muku komai.
+                </p>
+            </div>
+            <div class="bg-purple-50 dark:bg-purple-900/20 p-6 rounded-xl border border-purple-100 dark:border-purple-800">
+                <h3 class="text-xl font-bold text-purple-600 dark:text-purple-400 mb-3">Fasahar Zamani</h3>
+                <p class="text-gray-700 dark:text-gray-300">
+                    Masanawa na amfani da fasahar zamani wajen bincike, tantancewa, da kuma gabatar da bayanai masu inganci ga al'ummarmu cikin sauƙi da ƙwarewa.
+                </p>
+            </div>
+        </div>
+
+        <h2>Kasance Tare Da Mu</h2>
+        <p>
+            Ko kai ɗalibi ne, malami, ko kuma mai son harshen Hausa, Masanawa na ku ne. Binciki labaranmu, saurari hikayoyinmu, kuma ku taimaka mana wajen haɓaka wannan taskar ilimi.
+        </p>
+
+        <div class="mt-8 not-prose">
+            <Button href="/contact" variant="primary" size="lg" class="rounded-full shadow-lg">
+                Tuntube Mu
+            </Button>
+        </div>
+      </div>
+    </div>
+  </div>
+</MainLayout>

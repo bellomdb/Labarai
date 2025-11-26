@@ -1,0 +1,243 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import Badge from '../../components/Badge.astro';
+import Button from '../../components/Button.astro';
+import { supabase } from '../../lib/supabase';
+import { formatDate } from '../../lib/utils';
+import type { ContentItem } from '../../types';
+
+const { slug } = Astro.params;
+
+let article: ContentItem | null = null;
+
+// Try fetching from Supabase
+if (slug) {
+    const { data, error } = await supabase
+        .from('content_items')
+        .select('*, categories(name)')
+        .eq('slug', slug)
+        .single();
+    
+    if (data) {
+        article = {
+            ...data,
+            category: data.categories?.name || 'General'
+        } as ContentItem;
+    }
+}
+
+// Fallback Mock Data if Supabase fails or returns nothing (for demo purposes)
+if (!article) {
+    const mockArticles: Record<string, Partial<ContentItem>> = {
+        'welcome': {
+            title: "Maraba da Masanawa (Welcome to Masanawa)",
+            content: `
+                <p class="lead">Masanawa is your gateway to Hausa knowledge, culture, and history. Powered by AI.</p>
+                <p>Welcome to the Masanawa Platform. Our mission is to preserve and promote the rich heritage of the Hausa people through modern technology.</p>
+                <h2>Why Masanawa?</h2>
+                <p>In an age of information, it is vital that our stories, language, and traditions are accessible to everyone, everywhere.</p>
+                <blockquote>"Ilmi kogi ne." (Knowledge is a river.)</blockquote>
+            `,
+            category: "General",
+            type: 'news',
+            published_at: new Date().toISOString(),
+            views: 100
+        },
+        'hausa-history': {
+            title: "Tarihin Hausa (Hausa History)",
+            content: `
+                <p>The history of the Hausa people is vast and fascinating.</p>
+                <h2>The Bayajidda Legend</h2>
+                <p>According to tradition, Bayajidda arrived in Daura and killed the snake Sarki...</p>
+            `,
+            category: "History",
+            type: 'reference',
+            published_at: new Date().toISOString(),
+            views: 1205
+        }
+    };
+    
+    if (slug && mockArticles[slug]) {
+        article = mockArticles[slug] as ContentItem;
+    }
+}
+
+if (!article) {
+    return Astro.redirect('/404');
+}
+
+// Fetch Related Articles
+let relatedArticles = [];
+if (article && article.category_id) {
+    const { data: related } = await supabase
+        .from('content_items')
+        .select('title, slug, categories(name)')
+        .eq('category_id', article.category_id)
+        .neq('slug', article.slug) // Exclude current article
+        .eq('status', 'published')
+        .limit(3);
+        
+    if (related) {
+        relatedArticles = related.map(item => ({
+            title: item.title,
+            slug: item.slug,
+            category: item.categories?.name || 'General'
+        }));
+    }
+}
+
+const publishedAt = article.published_at || new Date().toISOString();
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "NewsArticle",
+  "headline": article.title,
+  "image": article.image_url ? [article.image_url] : [],
+  "datePublished": publishedAt,
+  "dateModified": publishedAt,
+  "author": [{
+      "@type": "Person",
+      "name": "Masanawa Team",
+      "url": "https://masanawa.com/about"
+  }]
+};
+---
+
+<MainLayout title={article.title}>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} slot="head" />
+  <div class="max-w-7xl mx-auto mt-8 px-4 sm:px-6 lg:px-8">
+    <nav class="flex items-center text-sm text-gray-500 dark:text-slate-400 mb-6">
+        <a href="/" class="hover:text-brand-news">Home</a>
+        <span class="mx-2">/</span>
+        <a href="/labarai" class="hover:text-brand-news">Labarai</a>
+        <span class="mx-2">/</span>
+        <span class="text-gray-900 dark:text-white font-medium truncate">{article.title}</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Main Article Content -->
+        <div class="lg:col-span-8">
+            <article class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-gray-200 dark:border-slate-800 overflow-hidden">
+                <div class="h-64 md:h-[450px] bg-gray-200 dark:bg-slate-800 relative group">
+                    {article.image_url ? (
+                        <img src={article.image_url} alt={article.title} class="w-full h-full object-cover" />
+                    ) : (
+                        <div class="absolute inset-0 flex items-center justify-center text-gray-400 dark:text-slate-700 bg-gray-200 dark:bg-slate-800">
+                            <span class="text-6xl opacity-50">📷</span>
+                        </div>
+                    )}
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+                    
+                    <div class="absolute bottom-0 left-0 right-0 p-6 md:p-10">
+                         <div class="mb-4">
+                            <Badge type={article.type} label={article.category} />
+                         </div>
+                        <h1 class="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-white drop-shadow-lg leading-tight">
+                            {article.title}
+                        </h1>
+                    </div>
+                </div>
+                
+                <div class="p-6 md:p-10">
+                    <div class="flex flex-wrap items-center justify-between gap-4 text-sm text-gray-500 dark:text-slate-400 mb-8 border-b border-gray-200 dark:border-slate-800 pb-6">
+                        <div class="flex items-center space-x-4">
+                            <span class="flex items-center">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                {formatDate(publishedAt)}
+                            </span>
+                            <span class="flex items-center">
+                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                {article.views || 0} views
+                            </span>
+                        </div>
+                        
+                        <div class="flex items-center space-x-2">
+                            {article.audio_url && (
+                                <button 
+                                    class="flex items-center text-brand-news hover:text-brand-news/80 transition-colors mr-4"
+                                    onclick={`window.dispatchEvent(new CustomEvent('play-audio', { detail: { title: '${article.title.replace(/'/g, "\\'")}', audioUrl: '${article.audio_url}' } }))`}
+                                >
+                                    <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    Listen
+                                </button>
+                            )}
+                            <span class="text-xs uppercase tracking-wider font-bold mr-2">Share:</span>
+                            <button class="p-2 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-400 hover:bg-blue-100 hover:text-blue-600 transition">
+                                <span class="sr-only">Share on Facebook</span>
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                            </button>
+                            <button class="p-2 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-400 hover:bg-blue-100 hover:text-blue-400 transition">
+                                <span class="sr-only">Share on Twitter</span>
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+                            </button>
+                            <button class="p-2 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-400 hover:bg-green-100 hover:text-green-600 transition">
+                                <span class="sr-only">Share on WhatsApp</span>
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="prose prose-lg max-w-none prose-gray dark:prose-invert prose-headings:font-serif prose-a:text-brand-news hover:prose-a:text-blue-600 dark:hover:prose-a:text-blue-400 leading-relaxed" set:html={article.content} />
+                    
+                    <div class="mt-12 pt-8 border-t border-gray-200 dark:border-slate-800">
+                        <Button href="/" variant="ghost" size="md" class="inline-flex items-center">
+                            &larr; Back to Home
+                        </Button>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="lg:col-span-4 space-y-8">
+            <!-- Author/About Box -->
+            <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 p-6">
+                <h3 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-4">About the Author</h3>
+                <div class="flex items-center space-x-4">
+                    <div class="h-12 w-12 rounded-full bg-brand-news flex items-center justify-center text-white font-bold text-xl">
+                        M
+                    </div>
+                    <div>
+                        <p class="font-bold text-gray-900 dark:text-white">Masanawa Team</p>
+                        <p class="text-xs text-gray-500 dark:text-slate-400">Preserving Hausa Heritage</p>
+                    </div>
+                </div>
+                <p class="mt-4 text-sm text-gray-600 dark:text-slate-400">
+                    Our dedicated team of researchers and AI models working to bring you the best content.
+                </p>
+            </div>
+
+            <!-- Related News Placeholder -->
+            <!-- Related News -->
+            {relatedArticles.length > 0 && (
+                <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm border border-gray-200 dark:border-slate-800 p-6">
+                    <h3 class="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider mb-4">Related News</h3>
+                    <div class="space-y-4">
+                        {relatedArticles.map((item, index) => (
+                            <>
+                                <div class="group">
+                                    <span class="text-xs text-brand-news font-bold">{item.category}</span>
+                                    <h4 class="font-bold text-gray-900 dark:text-white group-hover:text-brand-news transition">
+                                        <a href={`/labarai/${item.slug}`}>{item.title}</a>
+                                    </h4>
+                                </div>
+                                {index < relatedArticles.length - 1 && (
+                                    <div class="border-t border-gray-100 dark:border-slate-800 my-2"></div>
+                                )}
+                            </>
+                        ))}
+                    </div>
+                </div>
+            )}
+            
+            <!-- Newsletter Signup (Mock) -->
+            <div class="bg-brand-news rounded-xl shadow-sm p-6 text-white">
+                <h3 class="font-bold text-lg mb-2">Subscribe to Masanawa</h3>
+                <p class="text-blue-100 text-sm mb-4">Get the latest stories delivered to your inbox.</p>
+                <input type="email" placeholder="Your email address" class="w-full px-4 py-2 rounded-lg text-gray-900 text-sm mb-2 focus:outline-none" />
+                <button class="w-full bg-white text-brand-news font-bold py-2 rounded-lg text-sm hover:bg-blue-50 transition">Subscribe</button>
+            </div>
+        </div>
+    </div>
+  </div>
+</MainLayout>

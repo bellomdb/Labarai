@@ -1,0 +1,38 @@
+---
+type BadgeType = 'news' | 'reference' | 'howto' | 'analysis' | 'default';
+
+interface Props {
+  type: BadgeType | string;
+  label?: string;
+  class?: string;
+}
+
+const { type, label, class: className = '' } = Astro.props;
+
+// Map Strapi types/categories to our brand colors if needed, or just use the type string
+const getTypeColor = (t: string) => {
+    const lower = t.toLowerCase();
+    if (lower.includes('news') || lower.includes('labarai')) return 'news';
+    if (lower.includes('ref') || lower.includes('sanarwa')) return 'reference';
+    if (lower.includes('how') || lower.includes('yadda')) return 'howto';
+    if (lower.includes('analysis') || lower.includes('ra')) return 'analysis';
+    return 'default';
+};
+
+const brandType = getTypeColor(type);
+
+const colors = {
+  news: 'bg-brand-news/10 text-brand-news border-brand-news/20',
+  reference: 'bg-brand-ref/10 text-brand-ref border-brand-ref/20',
+  howto: 'bg-brand-howto/10 text-brand-howto border-brand-howto/20',
+  analysis: 'bg-brand-analysis/10 text-brand-analysis border-brand-analysis/20',
+  default: 'bg-slate-800 text-slate-300 border-slate-700',
+};
+
+const colorClass = colors[brandType] || colors.default;
+const text = label || type;
+---
+
+<span class={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${colorClass} ${className}`}>
+  {text}
+</span>

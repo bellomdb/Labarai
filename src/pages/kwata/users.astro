@@ -1,0 +1,117 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { supabase } from '../../lib/supabase';
+
+// Fetch profiles
+const { data: profiles, error } = await supabase
+  .from('profiles')
+  .select('*')
+  .order('created_at', { ascending: false });
+
+---
+
+<AdminLayout title="User Management">
+  <div class="space-y-6">
+    <div class="md:flex md:items-center md:justify-between">
+      <div class="min-w-0 flex-1">
+        <h2 class="text-2xl font-bold leading-7 text-white sm:truncate sm:text-3xl sm:tracking-tight">
+          User Management
+        </h2>
+        <p class="mt-2 text-sm text-slate-400">Manage users and their roles.</p>
+      </div>
+    </div>
+
+    <div class="bg-slate-900 shadow sm:rounded-lg border border-slate-800">
+      <div class="px-4 py-5 sm:p-6">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-800">
+            <thead>
+              <tr>
+                <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-white sm:pl-0">User</th>
+                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-white">Role</th>
+                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-white">Joined</th>
+                <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-0">
+                  <span class="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              {profiles?.map((profile) => (
+                <tr>
+                  <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm sm:pl-0">
+                    <div class="flex items-center">
+                      <div class="h-10 w-10 flex-shrink-0">
+                        <img class="h-10 w-10 rounded-full bg-slate-800" src={profile.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(profile.full_name || 'User')}&background=random`} alt="" />
+                      </div>
+                      <div class="ml-4">
+                        <div class="font-medium text-white">{profile.full_name || 'Unknown User'}</div>
+                        <div class="text-slate-400">{profile.email}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-slate-300">
+                    <span class={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${
+                      profile.role === 'admin' ? 'bg-purple-400/10 text-purple-400 ring-1 ring-inset ring-purple-400/20' :
+                      'bg-blue-400/10 text-blue-400 ring-1 ring-inset ring-blue-400/20'
+                    }`}>
+                      {profile.role}
+                    </span>
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-4 text-sm text-slate-400">
+                    {new Date(profile.created_at).toLocaleDateString()}
+                  </td>
+                  <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-0">
+                    <select 
+                        class="role-select bg-slate-800 text-white text-xs rounded border-slate-700 focus:ring-brand-news focus:border-brand-news"
+                        data-id={profile.id}
+                    >
+                        <option value="editor" selected={profile.role === 'editor'}>Editor</option>
+                        <option value="admin" selected={profile.role === 'admin'}>Admin</option>
+                    </select>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  import { supabase } from '../../lib/supabase';
+
+  const roleSelects = document.querySelectorAll('.role-select');
+  
+  roleSelects.forEach(select => {
+    select.addEventListener('change', async (e) => {
+      // @ts-ignore
+      const newRole = e.target.value;
+      // @ts-ignore
+      const userId = e.target.getAttribute('data-id');
+      
+      if (!confirm(`Are you sure you want to change this user's role to ${newRole}?`)) {
+        // @ts-ignore
+        e.target.value = newRole === 'admin' ? 'editor' : 'admin'; // Revert
+        return;
+      }
+
+      try {
+        const { error } = await supabase
+          .from('profiles')
+          .update({ role: newRole })
+          .eq('id', userId);
+
+        if (error) throw error;
+        
+        // Visual feedback
+        alert('Role updated successfully.');
+        window.location.reload();
+
+      } catch (error) {
+        alert('Error updating role: ' + error.message);
+      }
+    });
+  });
+</script>

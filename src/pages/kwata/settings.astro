@@ -1,0 +1,151 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { supabase } from '../../lib/supabase';
+
+// Fetch current settings
+const { data: settings } = await supabase
+  .from('system_settings')
+  .select('*');
+
+const settingsMap = settings?.reduce((acc, s) => {
+  acc[s.key] = s.value;
+  return acc;
+}, {} as Record<string, string>) || {};
+
+const geminiApiKey = settingsMap['gemini_api_key'] || '';
+const geminiModel = settingsMap['gemini_model'] || 'gemini-2.5-flash';
+---
+
+<AdminLayout title="Settings">
+  <div class="max-w-4xl mx-auto">
+    <div class="mb-8">
+      <h1 class="text-2xl font-bold text-white">System Settings</h1>
+      <p class="text-slate-400 mt-2">Configure API keys and AI model preferences.</p>
+    </div>
+
+    <form id="settings-form" class="space-y-6 bg-slate-900 p-6 rounded-lg border border-slate-800">
+      
+      <!-- Gemini API Key -->
+      <div>
+        <label for="gemini_api_key" class="block text-sm font-medium text-slate-300 mb-2">
+          Gemini API Key
+        </label>
+        <input 
+          type="password" 
+          name="gemini_api_key" 
+          id="gemini_api_key" 
+          value={geminiApiKey}
+          placeholder="Enter your Gemini API key"
+          class="block w-full rounded-md border-slate-700 bg-slate-800 text-white shadow-sm focus:border-brand-news focus:ring-brand-news sm:text-sm px-3 py-2"
+        />
+        <p class="mt-2 text-xs text-slate-500">
+          Get your API key from <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-brand-news hover:underline">Google AI Studio</a>
+        </p>
+      </div>
+
+      <!-- Gemini Model Selection -->
+      <div>
+        <label for="gemini_model" class="block text-sm font-medium text-slate-300 mb-2">
+          AI Model
+        </label>
+        <select 
+          name="gemini_model" 
+          id="gemini_model"
+          class="block w-full rounded-md border-slate-700 bg-slate-800 text-white shadow-sm focus:border-brand-news focus:ring-brand-news sm:text-sm px-3 py-2"
+        >
+          <option value="gemini-2.5-flash" selected={geminiModel === 'gemini-2.5-flash'}>
+            Gemini 2.5 Flash (Recommended - Fastest)
+          </option>
+          <option value="gemini-2.0-flash-exp" selected={geminiModel === 'gemini-2.0-flash-exp'}>
+            Gemini 2.0 Flash Experimental
+          </option>
+          <option value="gemini-1.5-pro" selected={geminiModel === 'gemini-1.5-pro'}>
+            Gemini 1.5 Pro (Most Capable)
+          </option>
+        </select>
+        <p class="mt-2 text-xs text-slate-500">
+          Choose the AI model for content generation. Gemini 2.5 Flash offers the best balance of speed and quality.
+        </p>
+      </div>
+
+      <!-- Save Button -->
+      <div class="flex justify-end space-x-3">
+        <a href="/kwata/dashboard" class="px-4 py-2 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800">
+          Cancel
+        </a>
+        <button 
+          type="submit"
+          class="px-4 py-2 rounded-md text-sm font-medium bg-brand-news text-white hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
+          id="save-btn"
+        >
+          Save Settings
+        </button>
+      </div>
+    </form>
+
+    <!-- Success Message -->
+    <div id="success-message" class="hidden mt-4 p-4 bg-green-900/30 border border-green-800 rounded-lg">
+      <p class="text-green-400 text-sm">✓ Settings saved successfully!</p>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  import { supabase } from '../../lib/supabase';
+
+  const form = document.getElementById('settings-form');
+  const saveBtn = document.getElementById('save-btn');
+  const successMessage = document.getElementById('success-message');
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    // @ts-ignore
+    saveBtn.disabled = true;
+    // @ts-ignore
+    saveBtn.textContent = 'Saving...';
+
+    const formData = new FormData(e.target as HTMLFormElement);
+    const apiKey = formData.get('gemini_api_key') as string;
+    const model = formData.get('gemini_model') as string;
+
+    try {
+      // Update API key
+      const { error: keyError } = await supabase
+        .from('system_settings')
+        .upsert({ 
+          key: 'gemini_api_key', 
+          value: apiKey,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'key' });
+
+      if (keyError) throw keyError;
+
+      // Update model
+      const { error: modelError } = await supabase
+        .from('system_settings')
+        .upsert({ 
+          key: 'gemini_model', 
+          value: model,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'key' });
+
+      if (modelError) throw modelError;
+
+      // Show success
+      successMessage?.classList.remove('hidden');
+      setTimeout(() => {
+        successMessage?.classList.add('hidden');
+      }, 3000);
+
+    } catch (error) {
+      console.error('Error saving settings:', error);
+      alert('Failed to save settings. Please try again.');
+    } finally {
+      // @ts-ignore
+      saveBtn.disabled = false;
+      // @ts-ignore
+      saveBtn.textContent = 'Save Settings';
+    }
+  });
+</script>

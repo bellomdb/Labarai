@@ -1,0 +1,33 @@
+---
+---
+<button
+    id="back-to-top"
+    aria-label="Back to Top"
+    class="fixed bottom-8 right-8 p-3 bg-brand-news text-white rounded-full shadow-lg opacity-0 invisible transition-all duration-300 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-news z-40 translate-y-10"
+>
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+    </svg>
+</button>
+
+<script>
+    const backToTopBtn = document.getElementById('back-to-top');
+
+    const toggleVisibility = () => {
+        if (window.scrollY > 300) {
+            backToTopBtn?.classList.remove('opacity-0', 'invisible', 'translate-y-10');
+        } else {
+            backToTopBtn?.classList.add('opacity-0', 'invisible', 'translate-y-10');
+        }
+    };
+
+    const scrollToTop = () => {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    };
+
+    window.addEventListener('scroll', toggleVisibility);
+    backToTopBtn?.addEventListener('click', scrollToTop);
+</script>

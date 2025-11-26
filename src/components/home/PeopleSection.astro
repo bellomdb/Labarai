@@ -1,0 +1,43 @@
+---
+import ProfileCard from '../ProfileCard.astro';
+import type { Person } from '@/types';
+
+interface Props {
+  people: Person[];
+}
+
+const { people } = Astro.props;
+---
+
+<section class="mb-12 sm:mb-20">
+  <div class="flex items-center justify-between mb-6 sm:mb-8 border-b border-gray-200 dark:border-slate-800 pb-2">
+      <h2 class="text-xl sm:text-2xl font-serif font-bold text-gray-900 dark:text-white">Mutane</h2>
+      <a href="/mutane" class="text-xs font-bold text-brand-news uppercase hover:underline tracking-wider">Duba Duka &rarr;</a>
+  </div>
+  
+  <!-- Mobile: Horizontal Scroll -->
+  <div class="flex md:hidden overflow-x-auto pb-4 space-x-4 snap-x snap-mandatory -mx-4 px-4 custom-scrollbar">
+      {people.map((person) => (
+          <div class="snap-center shrink-0 w-28">
+              <ProfileCard 
+                  name={person.name} 
+                  role={person.role} 
+                  slug={person.slug} 
+                  imageUrl={person.imageUrl || `https://ui-avatars.com/api/?name=${person.name}&background=random`}
+              />
+          </div>
+      ))}
+  </div>
+
+  <!-- Desktop: Grid (5 columns for bigger cards) -->
+  <div class="hidden md:grid md:grid-cols-4 lg:grid-cols-5 gap-8">
+      {people.slice(0, 5).map((person) => (
+          <ProfileCard 
+              name={person.name} 
+              role={person.role} 
+              slug={person.slug} 
+              imageUrl={person.imageUrl || `https://ui-avatars.com/api/?name=${person.name}&background=random`}
+          />
+      ))}
+  </div>
+</section>

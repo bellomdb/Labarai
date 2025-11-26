@@ -1,0 +1,139 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import ArticleTemplate from '../../components/templates/ArticleTemplate.astro';
+import BiographyTemplate from '../../components/templates/BiographyTemplate.astro';
+import { supabase } from '../../lib/supabase';
+
+const { category, slug } = Astro.params;
+
+// 1. Fetch the Article
+const { data: article } = await supabase
+    .from('content_items')
+    .select('*, categories(name, slug)')
+    .eq('slug', slug)
+    .eq('status', 'published')
+    .single();
+
+// 2. Validate Category (Optional but good for SEO)
+// If the URL category doesn't match the article's category, we should probably redirect or 404.
+// For now, we'll be lenient but maybe log it or just render.
+// Ideally: if (article && article.category_slug !== category) return Astro.redirect(`/${article.category_slug}/${slug}`);
+
+if (!article) {
+    return Astro.redirect('/404');
+}
+
+// 3. Fetch Related Articles
+let relatedArticles = [];
+if (article) {
+    let query = supabase
+        .from('content_items')
+        .select('title, slug, image_url, metadata, categories(name, slug)')
+        .neq('slug', article.slug)
+        .eq('status', 'published')
+        .limit(3);
+
+    // Prioritize tags if available
+    if (article.tags && article.tags.length > 0) {
+        query = query.overlaps('tags', article.tags);
+    } else if (article.category_id) {
+        query = query.eq('category_id', article.category_id);
+    }
+
+    const { data: related } = await query;
+        
+    if (related && related.length > 0) {
+        relatedArticles = related.map(item => ({
+            ...item,
+            category: item.categories?.name || 'General',
+            category_slug: item.categories?.slug
+        }));
+    } else if (article.category_id) {
+        // Fallback to category if tags yielded no results
+        const { data: fallback } = await supabase
+            .from('content_items')
+            .select('title, slug, image_url, metadata, categories(name, slug)')
+            .eq('category_id', article.category_id)
+            .neq('slug', article.slug)
+            .eq('status', 'published')
+            .limit(3);
+            
+        if (fallback) {
+            relatedArticles = fallback.map(item => ({
+                ...item,
+                category: item.categories?.name || 'General',
+                category_slug: item.categories?.slug
+            }));
+        }
+    }
+}
+
+const publishedAt = article.published_at || new Date().toISOString();
+
+// 4. Dynamic Schema
+let schema: any = {
+  "@context": "https://schema.org",
+  "headline": article.title,
+  "image": article.image_url ? [article.image_url] : [],
+  "datePublished": publishedAt,
+  "dateModified": publishedAt,
+  "author": [{
+      "@type": "Person",
+      "name": "Masanawa Team",
+      "url": "https://masanawa.com/about"
+  }]
+};
+
+if (article.type === 'biography' || article.category?.toLowerCase() === 'mutane') {
+    schema["@type"] = "Person";
+    schema["name"] = article.title;
+    schema["jobTitle"] = article.metadata?.role;
+    schema["description"] = article.content?.replace(/<[^>]*>?/gm, '').substring(0, 160);
+} else {
+    schema["@type"] = "NewsArticle";
+}
+
+// 5. Determine Template
+const isBiography = article.type === 'biography' || article.category?.toLowerCase() === 'mutane';
+
+// 6. Breadcrumb Schema
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [{
+    "@type": "ListItem",
+    "position": 1,
+    "name": "Home",
+    "item": "https://masanawa.com"
+  }, {
+    "@type": "ListItem",
+    "position": 2,
+    "name": article.category || "Labarai",
+    "item": `https://masanawa.com/${article.category?.toLowerCase() || 'labarai'}`
+  }, {
+    "@type": "ListItem",
+    "position": 3,
+    "name": article.title,
+    "item": `https://masanawa.com/${article.category?.toLowerCase() || 'labarai'}/${article.slug}`
+  }]
+};
+---
+
+<MainLayout 
+    title={article.title} 
+    description={article.summary || article.content?.substring(0, 160)}
+    image={article.image_url}
+    type={isBiography ? "profile" : "article"}
+    publishDate={publishedAt}
+    author="Masanawa Team"
+    tags={article.tags}
+>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} slot="head" />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} slot="head" />
+  
+  {isBiography ? (
+    <BiographyTemplate article={article} relatedArticles={relatedArticles} />
+  ) : (
+    <ArticleTemplate article={article} relatedArticles={relatedArticles} />
+  )}
+</MainLayout>

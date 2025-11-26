@@ -1,0 +1,114 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import ProfileCard from '../../components/ProfileCard.astro';
+import { supabase } from '../../lib/supabase';
+import { people as mockPeople } from '../../lib/mockData';
+import type { Article } from '../../types';
+
+const page = parseInt(Astro.url.searchParams.get('page') || '1');
+const limit = 15; // 5 columns x 3 rows
+const start = (page - 1) * limit;
+const end = start + limit - 1;
+
+let people = [];
+let totalCount = 0;
+
+// Fetch People from Supabase
+const { count } = await supabase
+    .from('content_items')
+    .select('*, categories!inner(name)', { count: 'exact', head: true })
+    .eq('categories.name', 'Mutane')
+    .eq('status', 'published');
+
+totalCount = count || 0;
+
+const { data: peopleData, error } = await supabase
+    .from('content_items')
+    .select('*, categories!inner(name)')
+    .eq('categories.name', 'Mutane')
+    .eq('status', 'published')
+    .order('created_at', { ascending: false })
+    .range(start, end);
+
+if (peopleData && peopleData.length > 0) {
+    people = (peopleData as Article[]).map(p => ({
+        name: p.title,
+        role: p.metadata?.role || 'Notable Figure',
+        slug: p.slug,
+        imageUrl: p.image_url,
+        born: p.metadata?.born,
+        died: p.metadata?.died,
+        origin: p.metadata?.origin
+    }));
+} else if (page === 1) {
+    people = mockPeople;
+}
+
+const totalPages = Math.ceil(totalCount / limit);
+const hasNext = page < totalPages;
+const hasPrev = page > 1;
+---
+
+<MainLayout title="Mutane (People) - Masanawa">
+  <!-- Hero Section -->
+  <div class="relative bg-slate-900 py-20 px-4 sm:px-6 lg:px-8 mb-12 overflow-hidden">
+    <div class="absolute inset-0">
+        <img src="https://images.unsplash.com/photo-1531384441138-2736e62e0919?ixlib=rb-4.0.3&auto=format&fit=crop&w=1974&q=80" alt="People Background" class="w-full h-full object-cover opacity-30">
+        <div class="absolute inset-0 bg-gradient-to-b from-slate-900/50 via-slate-900/80 to-slate-900"></div>
+    </div>
+    <div class="relative max-w-7xl mx-auto text-center">
+        <h1 class="text-4xl md:text-5xl font-serif font-bold text-white mb-4">Mutane</h1>
+        <p class="text-xl text-slate-300 max-w-2xl mx-auto">
+            Gano rayuwa da tarihin mutanen da suka tsara tarihin Hausa da al'adunta.
+        </p>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+    <!-- Grid -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+        {people.map((person) => (
+            <ProfileCard 
+                name={person.name} 
+                role={person.role} 
+                slug={person.slug} 
+                imageUrl={person.imageUrl || `https://ui-avatars.com/api/?name=${person.name}&background=random`}
+                born={person.born}
+                died={person.died}
+                origin={person.origin}
+            />
+        ))}
+    </div>
+
+    <!-- Pagination -->
+    {(hasPrev || hasNext) && (
+        <div class="flex justify-center mt-12 space-x-4">
+            {hasPrev ? (
+                <a href={`/mutane?page=${page - 1}`} class="px-4 py-2 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-lg text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700 transition">
+                    &larr; Baya
+                </a>
+            ) : (
+                <span class="px-4 py-2 border border-transparent text-gray-400 dark:text-slate-600 cursor-not-allowed">&larr; Baya</span>
+            )}
+            
+            <span class="px-4 py-2 text-gray-600 dark:text-slate-400">
+                Shafi na {page} cikin {totalPages || 1}
+            </span>
+
+            {hasNext ? (
+                <a href={`/mutane?page=${page + 1}`} class="px-4 py-2 bg-white dark:bg-slate-800 border border-gray-300 dark:border-slate-700 rounded-lg text-gray-700 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-700 transition">
+                    Gaba &rarr;
+                </a>
+            ) : (
+                <span class="px-4 py-2 border border-transparent text-gray-400 dark:text-slate-600 cursor-not-allowed">Gaba &rarr;</span>
+            )}
+        </div>
+    )}
+
+    {people.length === 0 && (
+        <div class="text-center py-20">
+            <p class="text-gray-500 dark:text-slate-400 text-lg">Ba a sami bayanan mutane ba tukuna. Dawo anjima!</p>
+        </div>
+    )}
+  </div>
+</MainLayout>

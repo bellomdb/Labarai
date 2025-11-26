@@ -1,0 +1,180 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Button from '../../components/Button.astro';
+
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import Button from '../../components/Button.astro';
+import { supabase } from '../../lib/supabase';
+
+// Fetch real stats
+const { count: totalArticles } = await supabase
+  .from('content_items')
+  .select('*', { count: 'exact', head: true });
+
+const { count: pendingReviews } = await supabase
+  .from('content_items')
+  .select('*', { count: 'exact', head: true })
+  .eq('status', 'pending_review');
+
+const { count: publishedArticles } = await supabase
+  .from('content_items')
+  .select('*', { count: 'exact', head: true })
+  .eq('status', 'published');
+
+// Fetch recent content
+const { data: recentContent } = await supabase
+  .from('content_items')
+  .select('id, title, author_name, status, created_at')
+  .order('created_at', { ascending: false })
+  .limit(5);
+
+const stats = [
+  { name: 'Total Articles', value: totalArticles || 0, change: 'Total', type: 'neutral' },
+  { name: 'Published', value: publishedArticles || 0, change: 'Live', type: 'increase' },
+  { name: 'Pending Review', value: pendingReviews || 0, change: 'Needs Action', type: pendingReviews ? 'decrease' : 'neutral' }, // Red if pending
+  { name: 'System Status', value: 'Online', change: 'Healthy', type: 'increase' },
+];
+
+---
+
+<AdminLayout title="Dashboard">
+  <div class="mb-8 flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-white">Dashboard</h1>
+      <p class="text-slate-400">Welcome back, Admin</p>
+    </div>
+    <div class="flex space-x-3">
+      <a href="/kwata/analytics" class="px-4 py-2 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800">
+        Download Report
+      </a>
+      <a href="/kwata/content/new" class="px-4 py-2 rounded-md text-sm font-medium bg-brand-news text-white hover:bg-blue-600">
+        New Article
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+    {stats.map((stat) => (
+      <div class="bg-slate-900 overflow-hidden rounded-lg border border-slate-800">
+        <div class="p-5">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <div class={`h-10 w-10 rounded-md flex items-center justify-center ${
+                stat.type === 'increase' ? 'bg-green-900/30 text-green-400' : 
+                stat.type === 'decrease' ? 'bg-red-900/30 text-red-400' : 
+                'bg-blue-900/30 text-blue-400'
+              }`}>
+                📊
+              </div>
+            </div>
+            <div class="ml-5 w-0 flex-1">
+              <dl>
+                <dt class="truncate text-sm font-medium text-slate-400">{stat.name}</dt>
+                <dd>
+                  <div class="text-lg font-medium text-white">{stat.value}</div>
+                </dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+        <div class="bg-slate-800/50 px-5 py-3">
+          <div class="text-sm">
+            <span class={`font-medium ${
+                stat.type === 'increase' ? 'text-green-400' : 
+                stat.type === 'decrease' ? 'text-red-400' : 
+                'text-blue-400'
+            }`}>
+                {stat.change}
+            </span>
+            <span class="text-slate-500"> from last month</span>
+          </div>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <!-- Content Sections Grid -->
+  <h2 class="text-lg font-medium text-white mb-4">Content Sections</h2>
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+    {[
+      { id: 'news', name: 'Labarai (News)', desc: 'Breaking news and updates', icon: '📰', color: 'blue' },
+      { id: 'biography', name: 'Mutane (People)', desc: 'Biographies of notable figures', icon: '👥', color: 'purple' },
+      { id: 'place', name: 'Wurare (Places)', desc: 'Locations and landmarks', icon: '📍', color: 'green' },
+      { id: 'history', name: 'Tarihi (History)', desc: 'Historical events and records', icon: '📜', color: 'amber' },
+      { id: 'culture', name: 'Al\'ada (Culture)', desc: 'Cultural practices and traditions', icon: '🎭', color: 'pink' },
+      { id: 'reference', name: 'Kamus (Reference)', desc: 'Dictionary and encyclopedia', icon: '📚', color: 'indigo' },
+      { id: 'howto', name: 'Koyarwa (How-to)', desc: 'Guides and tutorials', icon: '🛠️', color: 'cyan' },
+      { id: 'analysis', name: 'Sharhi (Analysis)', desc: 'In-depth analysis and opinion', icon: '🧠', color: 'teal' },
+    ].map((section) => (
+      <div class="bg-slate-900 rounded-lg border border-slate-800 p-5 hover:border-slate-700 transition-colors">
+        <div class="flex items-center justify-between mb-4">
+          <div class={`h-10 w-10 rounded-md flex items-center justify-center bg-${section.color}-900/30 text-${section.color}-400 text-xl`}>
+            {section.icon}
+          </div>
+          <span class="text-xs font-medium text-slate-500 uppercase">{section.id}</span>
+        </div>
+        <h3 class="text-lg font-medium text-white mb-1">{section.name}</h3>
+        <p class="text-sm text-slate-400 mb-4 h-10">{section.desc}</p>
+        <div class="flex space-x-2">
+          <a href={`/kwata/content?type=${section.id}`} class="flex-1 text-center px-3 py-2 rounded-md text-sm font-medium bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white transition-colors">
+            View All
+          </a>
+          <a href={`/kwata/content/new?type=${section.id}`} class="flex-1 text-center px-3 py-2 rounded-md text-sm font-medium bg-slate-800 text-brand-news hover:bg-brand-news hover:text-white transition-colors border border-slate-700 hover:border-brand-news">
+            + Create
+          </a>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <!-- Recent Content -->
+  <div class="bg-slate-900 rounded-lg border border-slate-800 overflow-hidden">
+    <div class="px-6 py-5 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-lg font-medium text-white">Recent Content</h3>
+        <a href="/kwata/content" class="text-sm text-brand-news hover:text-blue-400">View all</a>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-800">
+            <thead class="bg-slate-950">
+                <tr>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Title</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Author</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Status</th>
+                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Date</th>
+                    <th scope="col" class="relative px-6 py-3"><span class="sr-only">Edit</span></th>
+                </tr>
+            </thead>
+            <tbody class="bg-slate-900 divide-y divide-slate-800">
+                {recentContent?.map((item) => (
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <div class="text-sm font-medium text-white truncate max-w-xs">{item.title}</div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-slate-300">{item.author_name || 'AI Agent'}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                                item.status === 'published' ? 'bg-green-900/30 text-green-400' : 
+                                item.status === 'draft' ? 'bg-yellow-900/30 text-yellow-400' : 
+                                'bg-slate-700 text-slate-300'
+                            }`}>
+                                {item.status}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-400">
+                            {new Date(item.created_at).toLocaleDateString()}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <a href={`/kwata/content/edit/${item.id}`} class="text-brand-news hover:text-blue-400">Edit</a>
+                        </td>
+                    </tr>
+                ))}
+            </tbody>
+        </table>
+    </div>
+  </div>
+</AdminLayout>

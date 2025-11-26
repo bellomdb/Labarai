@@ -1,0 +1,170 @@
+---
+import { supabase } from '../lib/supabase';
+
+interface Props {
+  articleId: string;
+}
+
+const { articleId } = Astro.props;
+
+// Fetch initial comments (Server-side)
+const { data: initialComments } = await supabase
+  .from('comments')
+  .select('*, profiles(full_name, avatar_url)')
+  .eq('content_item_id', articleId)
+  .order('created_at', { ascending: false });
+---
+
+<div class="mt-12 pt-8 border-t border-gray-200 dark:border-slate-800" id="comments-section">
+  <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Comments</h3>
+
+  <!-- Auth State & Form -->
+  <div id="comment-form-container" class="mb-8">
+    <div id="guest-view" class="hidden bg-gray-50 dark:bg-slate-800/50 rounded-lg p-6 text-center">
+      <p class="text-gray-600 dark:text-slate-400 mb-4">Join the conversation by signing in.</p>
+      <button 
+        onclick="document.dispatchEvent(new CustomEvent('open-auth-modal'))"
+        class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-brand-news hover:bg-brand-news/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-news"
+      >
+        Sign In to Comment
+      </button>
+    </div>
+
+    <form id="comment-form" class="hidden">
+      <div class="mb-4">
+        <label for="comment" class="sr-only">Your comment</label>
+        <textarea
+          id="comment"
+          rows="3"
+          class="shadow-sm block w-full focus:ring-brand-news focus:border-brand-news sm:text-sm border border-gray-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white rounded-md p-3"
+          placeholder="Share your thoughts..."
+          required
+        ></textarea>
+      </div>
+      <div class="flex justify-end">
+        <button
+          type="submit"
+          class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-brand-news hover:bg-brand-news/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-brand-news disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Post Comment
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Comments List -->
+  <div id="comments-list" class="space-y-6">
+    {initialComments && initialComments.length > 0 ? (
+      initialComments.map((comment) => (
+        <div class="flex space-x-4">
+          <div class="flex-shrink-0">
+            <img 
+              class="h-10 w-10 rounded-full bg-gray-200 dark:bg-slate-700" 
+              src={comment.profiles?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(comment.profiles?.full_name || 'User')}&background=random`} 
+              alt="" 
+            />
+          </div>
+          <div class="flex-grow">
+            <div class="text-sm font-medium text-gray-900 dark:text-white">
+              {comment.profiles?.full_name || 'Anonymous User'}
+            </div>
+            <div class="text-xs text-gray-500 dark:text-slate-500 mb-1">
+              {new Date(comment.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
+            </div>
+            <div class="text-sm text-gray-700 dark:text-slate-300">
+              {comment.content}
+            </div>
+          </div>
+        </div>
+      ))
+    ) : (
+      <p class="text-gray-500 dark:text-slate-500 text-center py-4" id="no-comments-msg">No comments yet. Be the first to share your thoughts!</p>
+    )}
+  </div>
+</div>
+
+<script define:vars={{ articleId }}>
+  import { supabase } from '../lib/supabase';
+
+  const form = document.getElementById('comment-form');
+  const guestView = document.getElementById('guest-view');
+  const commentsList = document.getElementById('comments-list');
+  const noCommentsMsg = document.getElementById('no-comments-msg');
+
+  // Check Auth State
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (session) {
+      form.classList.remove('hidden');
+      guestView.classList.add('hidden');
+    } else {
+      form.classList.add('hidden');
+      guestView.classList.remove('hidden');
+    }
+  });
+
+  // Handle Submit
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const textarea = document.getElementById('comment');
+    const content = textarea.value.trim();
+    const btn = form.querySelector('button');
+
+    if (!content) return;
+
+    try {
+      btn.disabled = true;
+      btn.textContent = 'Posting...';
+
+      const { data: { user } } = await supabase.auth.getUser();
+      
+      if (!user) throw new Error('Not authenticated');
+
+      const { data, error } = await supabase
+        .from('comments')
+        .insert({
+          content_item_id: articleId,
+          user_id: user.id,
+          content: content
+        })
+        .select('*, profiles(full_name, avatar_url)')
+        .single();
+
+      if (error) throw error;
+
+      // Add new comment to list (Optimistic UI or Realtime would be better, but this is simple)
+      const newCommentHtml = `
+        <div class="flex space-x-4 animate-fade-in">
+          <div class="flex-shrink-0">
+            <img 
+              class="h-10 w-10 rounded-full bg-gray-200 dark:bg-slate-700" 
+              src="${data.profiles?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(data.profiles?.full_name || 'User')}&background=random`}" 
+              alt="" 
+            />
+          </div>
+          <div class="flex-grow">
+            <div class="text-sm font-medium text-gray-900 dark:text-white">
+              ${data.profiles?.full_name || 'You'}
+            </div>
+            <div class="text-xs text-gray-500 dark:text-slate-500 mb-1">
+              Just now
+            </div>
+            <div class="text-sm text-gray-700 dark:text-slate-300">
+              ${data.content}
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (noCommentsMsg) noCommentsMsg.remove();
+      commentsList.insertAdjacentHTML('afterbegin', newCommentHtml);
+      textarea.value = '';
+
+    } catch (error) {
+      console.error('Error posting comment:', error);
+      alert('Failed to post comment. Please try again.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Post Comment';
+    }
+  });
+</script>

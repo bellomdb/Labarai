@@ -1,0 +1,61 @@
+---
+import { formatDate, calculateReadingTime } from '../lib/utils';
+
+interface Props {
+  title: string;
+  excerpt: string;
+  slug: string;
+  imageUrl?: string | null;
+  category: string;
+  publishedAt: string;
+  basePath?: string;
+}
+
+const { title, excerpt, slug, imageUrl, category, publishedAt, basePath = 'labarai' } = Astro.props;
+const readingTime = calculateReadingTime(excerpt); // Estimate based on excerpt for now
+---
+
+<article class="flex flex-row group bg-white dark:bg-slate-900 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition border border-gray-200 dark:border-slate-800 h-24 sm:h-32">
+  <!-- Thumbnail (Responsive) -->
+  <a href={`/${basePath}/${slug}`} class="w-24 sm:w-1/3 md:w-32 h-full flex-shrink-0 relative overflow-hidden bg-gray-200 dark:bg-slate-800">
+    {imageUrl ? (
+      <img 
+        src={imageUrl} 
+        alt={title} 
+        loading="lazy"
+        decoding="async"
+        fetchpriority="low"
+        class="w-full h-full object-cover transform group-hover:scale-105 transition duration-500"
+      />
+    ) : (
+      <div class="w-full h-full flex items-center justify-center text-gray-400 dark:text-slate-600">
+        <span class="text-xl sm:text-2xl">📰</span>
+      </div>
+    )}
+  </a>
+
+  <!-- Content -->
+  <div class="flex-grow p-2 sm:p-3 flex flex-col justify-between min-w-0">
+    <div>
+      <div class="flex items-center space-x-1 sm:space-x-2 mb-1">
+        <span class="text-[9px] sm:text-[10px] font-bold text-brand-news uppercase tracking-wide truncate max-w-[80px]">{category}</span>
+        <span class="text-[9px] sm:text-[10px] text-gray-400 dark:text-slate-600">•</span>
+        <span class="text-[9px] sm:text-[10px] text-gray-500 dark:text-slate-500 truncate">
+          {formatDate(publishedAt)}
+        </span>
+      </div>
+      
+      <h3 class="text-xs sm:text-sm md:text-base font-bold text-gray-900 dark:text-white leading-tight line-clamp-2 group-hover:text-brand-news transition">
+        <a href={`/${basePath}/${slug}`}>
+          {title}
+        </a>
+      </h3>
+    </div>
+    
+    <div class="flex items-center justify-between mt-1">
+        <p class="text-xs text-gray-500 dark:text-slate-400 line-clamp-1 hidden sm:block">
+        {excerpt}
+        </p>
+    </div>
+  </div>
+</article>
