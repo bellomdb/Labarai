@@ -1,11 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100">
   <defs>
-    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#1e3a8a;stop-opacity:1" />
-      <stop offset="100%" style="stop-color:#1d4ed8;stop-opacity:1" />
+    <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#7C3AED;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#0D9488;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#F59E0B;stop-opacity:1" />
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="100" fill="url(#grad1)" />
-  <path d="M150 350 L150 150 L256 256 L362 150 L362 350" stroke="#fbbf24" stroke-width="40" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="256" cy="120" r="20" fill="#fbbf24" />
+  
+  <!-- Icon: Interwoven pattern -->
+  <g transform="translate(10, 20)">
+    <!-- Horizontal waves -->
+    <path d="M5 15 Q12 10, 20 15 T35 15" stroke="url(#logoGrad)" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M5 30 Q12 25, 20 30 T35 30" stroke="url(#logoGrad)" stroke-width="7" fill="none" stroke-linecap="round" opacity="1"/>
+    <path d="M5 45 Q12 40, 20 45 T35 45" stroke="url(#logoGrad)" stroke-width="7" fill="none" stroke-linecap="round" opacity="1"/>
+    
+    <!-- Vertical weave -->
+    <path d="M15 5 Q15 12, 15 20 T15 50" stroke="#F59E0B" stroke-width="6" fill="none" stroke-linecap="round" opacity="1"/>
+    <path d="M25 5 Q25 12, 25 20 T25 50" stroke="#F59E0B" stroke-width="6" fill="none" stroke-linecap="round" opacity="1"/>
+  </g>
+  
+  <!-- Text: MASANAWA -->
+  <text x="70" y="58" font-family="'Outfit', 'Inter', sans-serif" font-size="40" font-weight="800" fill="#1F2937" letter-spacing="1">
+    MASANAWA
+  </text>
+  
+  <!-- Tagline -->
+  <text x="72" y="75" font-family="'Outfit', 'Inter', sans-serif" font-size="11" font-weight="600" fill="#7C3AED" letter-spacing="2">
+    WEAVEWELL INDUSTRIES
+  </text>
 </svg>

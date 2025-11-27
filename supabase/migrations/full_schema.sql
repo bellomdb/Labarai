@@ -287,12 +287,8 @@ CREATE POLICY "Admins can view all profiles" ON profiles
 -- Insert default categories
 INSERT INTO categories (name, slug, description, icon, color) VALUES
     ('Labarai', 'labarai', 'Breaking news and current events', '📰', 'blue'),
-    ('Mutane', 'mutane', 'Biographies of notable figures', '👥', 'purple'),
-    ('Wurare', 'wurare', 'Places and landmarks', '📍', 'green'),
     ('Tarihi', 'tarihi', 'Historical events and records', '📜', 'amber'),
     ('Al''ada', 'al-ada', 'Cultural practices and traditions', '🎭', 'pink'),
-    ('Kamus', 'kamus', 'Dictionary and encyclopedia', '📚', 'indigo'),
-    ('Koyarwa', 'koyarwa', 'How-to guides and tutorials', '🛠️', 'cyan'),
     ('Sharhi', 'sharhi', 'In-depth analysis and opinion', '🧠', 'teal')
 ON CONFLICT (slug) DO NOTHING;
 

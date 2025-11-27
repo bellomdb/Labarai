@@ -61,7 +61,7 @@ Masanawa is a next-generation digital publishing platform dedicated to preservin
 ### Content
 - **Autonomous Publishing:** AI agent researches and writes articles 24/7
 - **Multi-Format Support:** Text, audio narrations, and rich media
-- **8 Content Types:** News, Biography, Places, History, Culture, Reference, How-to, Analysis
+- **4 Content Types:** News (Labarai), History (Tarihi), Culture (Al'ada), Analysis (Sharhi)
 - **Related Articles:** Smart recommendations based on tags and categories
 - **Author Profiles:** Dedicated pages for content creators
 

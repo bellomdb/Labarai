@@ -7,24 +7,115 @@ interface Props {
 }
 
 const { latestArticles } = Astro.props;
+
+// News categories for filter
+const categories = [
+  { name: "Duk", slug: "all" },
+  { name: "Labarai", slug: "labarai" },
+  { name: "Tarihi", slug: "tarihi" },
+  { name: "Al'ada", slug: "al-ada" },
+  { name: "Sharhi", slug: "sharhi" },
+];
 ---
 
-<section class="mb-12 sm:mb-20">
-  <div class="flex items-center justify-between mb-6 sm:mb-8 border-b border-gray-200 dark:border-slate-800 pb-2">
-    <h2 class="text-xl sm:text-2xl font-serif font-bold text-gray-900 dark:text-white">Sabbin Labarai</h2>
-    <a href="/labarai" class="text-xs font-bold text-brand-news uppercase hover:underline tracking-wider">Duba Duka &rarr;</a>
-  </div>
+<!-- Latest News Section - Centered -->
+<section class="mb-16 sm:mb-20">
+  <div class="max-w-6xl mx-auto">
+    
+    <!-- Section Header - Centered -->
+    <div class="text-center mb-8 sm:mb-12">
+      <h2 class="text-3xl sm:text-4xl font-serif font-bold text-gray-900 dark:text-white mb-3">
+        Sabbin Labarai
+      </h2>
+      <p class="text-gray-600 dark:text-slate-400 text-sm sm:text-base">
+        Samun sabbin labarai daga Masanawa
+      </p>
+    </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-    {latestArticles.map((article) => (
-      <CompactArticleCard
-        title={article.title}
-        excerpt={article.summary}
-        slug={article.slug}
-        category={article.categories?.name || "General"}
-        publishedAt={article.published_at}
-        imageUrl={article.image_url}
-      />
-    ))}
+    <!-- Category Filter - Centered, No Scroll -->
+    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8 sm:mb-12 px-4">
+      {categories.map((category) => (
+        <a
+          href={category.slug === 'all' ? '/' : `/${category.slug}`}
+          class="category-filter-btn px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-sm sm:text-base font-medium transition-all duration-200 hover:scale-105 active:scale-95"
+          data-category={category.slug}
+        >
+          {category.name}
+        </a>
+      ))}
+    </div>
+
+    <!-- News Grid - Centered, 3 Columns Desktop, 1 Column Mobile -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 px-4 sm:px-0">
+      {latestArticles.map((article) => (
+        <CompactArticleCard
+          title={article.title}
+          excerpt={article.summary}
+          slug={article.slug}
+          category={article.categories?.name || "Labarai"}
+          publishedAt={article.published_at}
+          imageUrl={article.image_url}
+        />
+      ))}
+    </div>
+
+    <!-- Load More Button - Centered -->
+    <div class="text-center mt-12">
+      <a 
+        href="/labarai" 
+        class="inline-flex items-center px-8 py-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm sm:text-base transition-all duration-200 hover:scale-105 active:scale-95 shadow-lg hover:shadow-xl"
+      >
+        Duba Ƙarin Labarai
+        <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+        </svg>
+      </a>
+    </div>
+
   </div>
 </section>
+
+<style>
+  .category-filter-btn {
+    background: white;
+    border: 2px solid #e5e7eb;
+    color: #6b7280;
+  }
+  
+  .category-filter-btn:hover {
+    background: #f3f4f6;
+    border-color: #3b82f6;
+    color: #1f2937;
+  }
+  
+  .category-filter-btn[data-category="all"] {
+    background: #3b82f6;
+    border-color: #3b82f6;
+    color: white;
+  }
+  
+  /* Dark mode */
+  :global(.dark) .category-filter-btn {
+    background: #1e293b;
+    border-color: #334155;
+    color: #94a3b8;
+  }
+  
+  :global(.dark) .category-filter-btn:hover {
+    background: #334155;
+    border-color: #3b82f6;
+    color: #f1f5f9;
+  }
+  
+  :global(.dark) .category-filter-btn[data-category="all"] {
+    background: #3b82f6;
+    border-color: #3b82f6;
+    color: white;
+  }
+  
+  /* Smooth animations */
+  .category-filter-btn,
+  a {
+    will-change: transform;
+  }
+</style>

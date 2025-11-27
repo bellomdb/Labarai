@@ -1,17 +1,13 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import AdUnit from '../components/AdUnit.astro';
 import HeroSection from '../components/home/HeroSection.astro';
 import LatestNewsGrid from '../components/home/LatestNewsGrid.astro';
-import PeopleSection from '../components/home/PeopleSection.astro';
-import PlacesSection from '../components/home/PlacesSection.astro';
-import KamusSection from '../components/home/KamusSection.astro';
 import { getHomepageData } from '../lib/data/homepage';
 
 // Set Cache Control for better performance
 Astro.response.headers.set('Cache-Control', 'public, max-age=300, s-maxage=3600');
 
-const { featuredArticle, topStories, latestArticles, people, places } = await getHomepageData();
+const { featuredArticle, latestArticles } = await getHomepageData();
 
 const schema = {
   "@context": "https://schema.org",
@@ -20,6 +16,7 @@ const schema = {
       "@type": "WebSite",
       "name": "Masanawa",
       "url": "https://masanawa.com",
+      "description": "Cibiyar Labarai da Bayanai a Hausa",
       "potentialAction": {
         "@type": "SearchAction",
         "target": "https://masanawa.com/search?q={search_term_string}",
@@ -40,33 +37,34 @@ const schema = {
 };
 ---
 
-<MainLayout title="Masanawa - Cibiyar Bayanai da Labarai a Hausa" type="website">
+<MainLayout 
+  title="Masanawa - Cibiyar Labarai da Bayanai a Hausa" 
+  description="Samun sabbin labarai, tarihi, al'ada, da sharhi a Hausa. Masanawa shine babban tushen bayanai a Hausa."
+  type="website"
+>
   <script type="application/ld+json" set:html={JSON.stringify(schema)} slot="head" />
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+  
+  <!-- Main Content - Centered Container -->
+  <div class="min-h-screen bg-white dark:bg-slate-950">
     
     <!-- Hero Section -->
-    {featuredArticle && <HeroSection featuredArticle={featuredArticle} topStories={topStories} />}
+    {featuredArticle && <HeroSection featuredArticle={featuredArticle} />}
 
-    <!-- Ad Unit 1 -->
-    <AdUnit slotId="homepage-1" format="horizontal" className="mb-12" />
-
-    <!-- Latest News Grid -->
+    <!-- Latest News Grid with Category Filter -->
     <LatestNewsGrid latestArticles={latestArticles} />
-
-    <!-- Ad Unit 2 -->
-    <AdUnit slotId="homepage-2" format="horizontal" className="mb-12" />
-
-    <!-- People Section -->
-    <PeopleSection people={people} />
-
-    <!-- Places Section -->
-    <PlacesSection places={places} />
-    
-    <!-- Ad Unit 3 -->
-    <AdUnit slotId="homepage-3" format="horizontal" className="mb-12" />
-
-    <!-- Kamus Section -->
-    <KamusSection />
 
   </div>
 </MainLayout>
+
+<style>
+  /* Ensure smooth scrolling */
+  :global(html) {
+    scroll-behavior: smooth;
+  }
+  
+  /* Optimize rendering */
+  :global(body) {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+</style>
